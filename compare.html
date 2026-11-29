@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ระบบเปรียบเทียบตารางเดินรถ &amp; วัดผล KPI การดูแล พขร.</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบตรวจวัดผล KPI การดูแล พขร. (เที่ยวเดี่ยว) | นครชัยแอร์</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS for Excel/CSV reading and exporting -->
+  <!-- SheetJS for reading HTML-.xls, .xlsx, .csv and exporting .xlsx -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- Google Fonts: Prompt & Sarabun -->
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Sarabun', sans-serif;
@@ -38,9 +38,29 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Header -->
-  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-950 text-white shadow-lg sticky top-0 z-30 border-b-4 border-amber-400">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
+  <!-- Top Navigation Switcher Bar (Works seamlessly between index.html and Compare.html) -->
+  <nav aria-label="สลับหน้าแอป" class="bg-slate-950 text-slate-200 px-4 py-2 border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 text-slate-400 text-xs">
+        <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+        <span>นครชัยแอร์ • ระบบติดตามการดูแลพนักงานขับรถ</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <a href="Compare.html" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-blue-950 font-bold shadow-xs hover:bg-amber-300 transition flex items-center gap-1.5">
+          <i data-lucide="git-compare" class="w-3.5 h-3.5"></i>
+          <span>1. เทียบตารางเดินรถ &amp; KPI รายวัน</span>
+        </a>
+        <a href="index.html" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-200 font-semibold border border-slate-700 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="trending-up" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span>2. สถิติสะสมโค้ช (รายวัน/รายเดือน) →</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Header -->
+  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-950 text-white shadow-lg border-b-4 border-amber-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="bg-amber-400 text-blue-950 p-2.5 rounded-xl shadow-md shrink-0">
           <i data-lucide="shield-check" class="w-6 h-6 stroke-[2.5]"></i>
@@ -49,19 +69,21 @@
           <h1 class="text-base sm:text-xl font-bold tracking-tight flex flex-wrap items-center gap-2">
             <span>ระบบตรวจวัดผล KPI การดูแล พขร. (เที่ยวเดี่ยว)</span>
             <span class="text-[11px] font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2.5 py-0.5 rounded-full">
-              เทียบตารางคิวรถ vs LINE Log
+              ทุกสาย พขร. เดี่ยว • ชม.4 - ปลายทาง
             </span>
           </h1>
-          <p class="text-xs text-blue-200">คัดกรองเที่ยวรถ พขร. คนเดียว (ไม่มีพ่วง 1 / พ่วง 2) และคำนวณ % ความสำเร็จตั้งแต่ ชม.4 ถึงปลายทาง</p>
+          <p class="text-xs text-blue-200">
+            เทียบตารางเวลาเดินรถ (queue-time) กับรายงานกลุ่มไลน์ของโค้ช (Log) • ดึงทุกสายที่มี พขร. คนเดียวอัตโนมัติและเพิ่ม/แก้เองได้
+          </p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
-        <button id="btnToggleSettings" type="button" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition cursor-pointer">
+      <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+        <button id="btnToggleSettings" type="button" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">
           <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-300"></i>
-          <span>ตั้งค่าชั่วโมงวิ่ง 11 สาย</span>
+          <span id="btnSettingsLabel">ตั้งค่าชั่วโมงวิ่ง &amp; จัดการสายรถ</span>
         </button>
-        <button id="btnLoadDemo" type="button" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-blue-950 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow transition cursor-pointer">
+        <button id="btnLoadSample" type="button" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-blue-950 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow transition cursor-pointer">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
           <span>โหลดข้อมูลตัวอย่างทดสอบ</span>
         </button>
@@ -69,43 +91,75 @@
     </div>
   </header>
 
-  <!-- Main Content -->
+  <!-- Main Workspace -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Toast Notification Banner -->
-    <div id="toastBanner" class="hidden rounded-xl p-4 shadow-sm border flex items-center justify-between transition-all">
+    <!-- Toast Notification Banner (No alert() used) -->
+    <div id="toastBanner" class="hidden rounded-xl p-4 shadow-sm border flex items-center justify-between transition-all" role="alert">
       <div class="flex items-center gap-3">
         <i id="toastIcon" data-lucide="info" class="w-5 h-5 shrink-0"></i>
         <p id="toastMessage" class="text-sm font-semibold"></p>
       </div>
-      <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+      <button type="button" onclick="hideToast()" aria-label="ปิดข้อความแจ้งเตือน" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
     </div>
 
-    <!-- Collapsible Route Driving Hours Configuration Panel -->
-    <section id="settingsPanel" class="hidden bg-white rounded-2xl shadow-sm border border-blue-200 p-5 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+    <!-- Collapsible Route & Driving Hours Management Panel -->
+    <section id="settingsPanel" class="hidden bg-white rounded-2xl shadow-md border border-blue-200 p-5 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
         <div>
-          <h2 class="text-base font-bold text-blue-950 flex items-center gap-2">
+          <h2 class="text-base sm:text-lg font-bold text-blue-950 flex items-center gap-2">
             <i data-lucide="clock" class="w-5 h-5 text-blue-700"></i>
-            <span>เกณฑ์จำนวนชั่วโมงวิ่งและรอบตรวจมาตรฐาน (เริ่มตรวจตั้งแต่ ชม.4 ถึงปลายทาง)</span>
+            <span>จัดการสายรถและเกณฑ์ชั่วโมงวิ่ง (เริ่มตรวจตั้งแต่ ชม.4 ถึงชั่วโมงปลายทาง)</span>
           </h2>
-          <p class="text-xs text-slate-500">ระบบตัดเลขต่อท้าย -1, -2 ออกอัตโนมัติ (ยกเว้น <strong>34-2</strong> และ <strong>929-2</strong> ที่คงรหัสไว้ตามเกณฑ์)</p>
+          <p class="text-xs text-slate-500 mt-0.5">
+            ตัดเลขต่อท้าย <code class="bg-slate-100 px-1 rounded">-1</code>, <code class="bg-slate-100 px-1 rounded">-2</code> อัตโนมัติ (ยกเว้น <strong>34-2</strong> และ <strong>929-2</strong> ที่คงรหัสไว้) • ระบบดึงสายใหม่ที่พบในไฟล์ให้เอง และคุณสามารถเพิ่ม/แก้/เปิด-ปิดสายได้ตามต้องการ
+          </p>
         </div>
-        <button type="button" id="btnResetRoutes" class="text-xs text-blue-700 hover:text-blue-900 font-semibold underline cursor-pointer self-start sm:self-auto">
-          คืนค่ามาตรฐาน 11 สาย
-        </button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-blue-950 bg-blue-50 border border-blue-200 px-3 py-2 rounded-xl cursor-pointer select-none">
+            <input id="toggleAutoIncludeNewRoutes" type="checkbox" checked class="rounded text-blue-700 focus:ring-blue-500" />
+            <span>ดึงสายอื่นเพิ่มเติมที่มี พขร. เดี่ยวอัตโนมัติ</span>
+          </label>
+          <button type="button" id="btnResetRoutes" class="text-xs text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+            คืนค่าเริ่มต้น 11 สาย
+          </button>
+        </div>
       </div>
 
-      <div id="routeConfigGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-        <!-- Populated by JS -->
+      <!-- Add / Update Custom Route Form -->
+      <form id="addRouteForm" class="bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <div class="lg:col-span-3">
+          <label for="newRouteCode" class="block text-xs font-bold text-slate-700 mb-1">รหัสสายหลัก (เช่น 15, 99, 34-2)</label>
+          <input id="newRouteCode" type="text" required placeholder="เช่น 15 หรือ 99" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-600 focus:outline-none" />
+        </div>
+        <div class="lg:col-span-5">
+          <label for="newRouteName" class="block text-xs font-bold text-slate-700 mb-1">ชื่อเส้นทาง / คำอธิบาย</label>
+          <input id="newRouteName" type="text" placeholder="เช่น กท.-นครสวรรค์" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-600 focus:outline-none" />
+        </div>
+        <div class="lg:col-span-2">
+          <label for="newRouteHours" class="block text-xs font-bold text-slate-700 mb-1">ชั่วโมงวิ่ง (ชม.)</label>
+          <input id="newRouteHours" type="number" min="4" max="12" value="6" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-center text-blue-950 focus:border-blue-600 focus:outline-none" />
+        </div>
+        <div class="lg:col-span-2">
+          <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-amber-300"></i>
+            <span>บันทึก/เพิ่มสาย</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Route Cards Grid -->
+      <div id="routeConfigGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        <!-- Populated dynamically by JS -->
       </div>
     </section>
 
-    <!-- Dual File Upload Cards -->
+    <!-- Dual File Upload Section -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <!-- Card 1: Queue Schedule File -->
+      <!-- Step 1: Schedule File -->
       <div id="dropZoneSchedule" class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-blue-300 hover:border-blue-600 p-5 transition flex flex-col justify-between">
         <div>
           <div class="flex items-start justify-between gap-3 mb-3">
@@ -118,18 +172,18 @@
                 <h2 class="text-base font-bold text-slate-900 mt-0.5">อัปโหลดตารางเวลาเดินรถ (queue-time)</h2>
               </div>
             </div>
-            <label for="fileScheduleInput" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer shrink-0 flex items-center gap-1.5">
+            <label for="fileScheduleInput" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer shrink-0 flex items-center gap-1.5">
               <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-300"></i>
               <span>เลือกไฟล์</span>
               <input id="fileScheduleInput" type="file" accept=".xls,.xlsx,.csv" class="hidden" />
             </label>
           </div>
           <p class="text-xs text-slate-500 leading-relaxed">
-            รองรับไฟล์ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">2026-11-28 queue-time-All.xls</code> (ทั้งแบบตารางเว็บ .xls และ .xlsx/.csv) ระบบจะคัดเฉพาะ <strong>เที่ยวเดี่ยว</strong> (ไม่มี พ่วง 1 และ พ่วง 2) ใน 11 สายเป้าหมาย
+            รองรับ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">2026-11-28 queue-time-All.xls</code> (ทั้งแบบตาราง HTML ใน .xls และ .xlsx/.csv) คัดเฉพาะ <strong>เที่ยว พขร. คนเดียว</strong> (ไม่มี พ่วง 1 และ พ่วง 2) ทุกสายที่มีในระบบและสายเพิ่มเติม
           </p>
         </div>
 
-        <div id="scheduleStatusBox" class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+        <div id="scheduleStatusBox" class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="text-slate-400 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-slate-300"></span>
             ยังไม่ได้เลือกไฟล์ตารางเดินรถ
@@ -138,7 +192,7 @@
         </div>
       </div>
 
-      <!-- Card 2: LINE Bot Log File -->
+      <!-- Step 2: LINE Bot Log File -->
       <div id="dropZoneLog" class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-emerald-300 hover:border-emerald-600 p-5 transition flex flex-col justify-between">
         <div>
           <div class="flex items-start justify-between gap-3 mb-3">
@@ -151,18 +205,18 @@
                 <h2 class="text-base font-bold text-slate-900 mt-0.5">อัปโหลดรายงานกลุ่มไลน์ (Log)</h2>
               </div>
             </div>
-            <label for="fileLogInput" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer shrink-0 flex items-center gap-1.5">
+            <label for="fileLogInput" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer shrink-0 flex items-center gap-1.5">
               <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-300"></i>
               <span>เลือกไฟล์</span>
               <input id="fileLogInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
             </label>
           </div>
           <p class="text-xs text-slate-500 leading-relaxed">
-            รองรับไฟล์ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">.xlsx</code> หรือ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">.csv</code> ที่ส่งออกจาก Google Sheets แท็บ <strong>Log</strong> ระบบจะจับคู่สายรถ + เที่ยวเวลา และผูกหลักฐานรูปภาพให้อัตโนมัติ
+            รองรับ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">.xlsx</code> หรือ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">.csv</code> ที่ส่งออกจาก Google Sheets แท็บ <strong>Log</strong> ระบบจับคู่สายรถ + เที่ยวเวลา + รอบชั่วโมง + ลิงก์รูปภาพให้โดยอัตโนมัติ
           </p>
         </div>
 
-        <div id="logStatusBox" class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+        <div id="logStatusBox" class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="text-slate-400 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-slate-300"></span>
             ยังไม่ได้เลือกไฟล์รายงาน LINE Log
@@ -172,7 +226,7 @@
       </div>
     </section>
 
-    <!-- Dashboard Section (Visible once Schedule is loaded) -->
+    <!-- Dashboard Section -->
     <div id="dashboardSection" class="hidden space-y-6">
 
       <!-- 4 Top KPI Summary Cards -->
@@ -202,7 +256,7 @@
         <!-- KPI 2: Qualifying Single-Driver Trips -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
           <div>
-            <p class="text-xs font-semibold text-slate-500">เที่ยวเดี่ยวที่ต้องดูแล (11 สาย)</p>
+            <p class="text-xs font-semibold text-slate-500">เที่ยวเดี่ยวที่ต้องดูแล</p>
             <h3 id="kpiSingleTrips" class="text-3xl font-bold text-slate-900 mt-1">0</h3>
             <p id="kpiTotalScannedTrips" class="text-[11px] text-slate-500 mt-1">คัดจากตารางเดินรถทั้งหมด 0 เที่ยว</p>
           </div>
@@ -249,7 +303,7 @@
           <div class="lg:col-span-3">
             <label for="filterRoute" class="block text-xs font-bold text-slate-600 mb-1">กรองตามสายหลัก</label>
             <select id="filterRoute" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none">
-              <option value="ALL">ทุกสายเป้าหมาย (11 สาย)</option>
+              <option value="ALL">ทุกสายที่มีเที่ยวเดี่ยว</option>
             </select>
           </div>
 
@@ -300,7 +354,9 @@
         <!-- TAB 1: Trip-by-Trip Audit Matrix -->
         <div id="tabTrips" class="tab-content">
           <div class="px-5 py-3 bg-blue-50/50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="text-slate-600 font-medium">หมายเหตุ: ช่อง <span class="font-bold text-slate-400">ไม่ต้องส่ง (—)</span> คือชั่วโมงที่เกินระยะเวลาวิ่งของสายนั้น</span>
+            <span class="text-slate-600 font-medium">
+              ช่อง <span class="font-bold text-slate-400">ไม่ต้องส่ง (—)</span> คือชั่วโมงที่เกินระยะเวลาวิ่งของสายนั้น • รองรับการตรวจตั้งแต่ <strong>ชม.4</strong> จนถึงปลายทางของแต่ละสาย
+            </span>
             <div class="flex flex-wrap items-center gap-2">
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">✓ ส่งแล้ว</span>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">✕ ขาดส่ง</span>
@@ -310,20 +366,8 @@
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[1150px]">
-              <thead>
-                <tr class="bg-blue-950 text-white text-xs">
-                  <th class="py-3 px-3 font-semibold">สายหลัก</th>
-                  <th class="py-3 px-3 font-semibold">เส้นทาง / เบอร์รถ</th>
-                  <th class="py-3 px-3 font-semibold">เที่ยวเวลา</th>
-                  <th class="py-3 px-3 font-semibold">พขร. (เที่ยวเดี่ยว)</th>
-                  <th class="py-3 px-3 font-semibold">โค้ช (พนง.ต้อนรับ)</th>
-                  <th class="py-3 px-3 text-center font-semibold">สำเร็จ (%)</th>
-                  <th class="py-3 px-2.5 text-center font-semibold bg-blue-900 border-l border-blue-800">ชม.4<br><span class="text-[10px] font-normal text-amber-300">(ผ้าเย็น)</span></th>
-                  <th class="py-3 px-2.5 text-center font-semibold bg-blue-900 border-l border-blue-800">ชม.5<br><span class="text-[10px] font-normal text-sky-300">(พูดคุย)</span></th>
-                  <th class="py-3 px-2.5 text-center font-semibold bg-blue-900 border-l border-blue-800">ชม.6<br><span class="text-[10px] font-normal text-amber-300">(ผ้าเย็น)</span></th>
-                  <th class="py-3 px-2.5 text-center font-semibold bg-blue-900 border-l border-blue-800">ชม.7<br><span class="text-[10px] font-normal text-sky-300">(พูดคุย)</span></th>
-                  <th class="py-3 px-2.5 text-center font-semibold bg-blue-900 border-l border-blue-800">ชม.8<br><span class="text-[10px] font-normal text-amber-300">(ผ้าเย็น)</span></th>
-                </tr>
+              <thead id="tripTableHead">
+                <!-- Dynamically rendered based on max hour slot (up to ชม.12) -->
               </thead>
               <tbody id="tripTableBody" class="divide-y divide-slate-200 text-sm">
                 <!-- Populated by JS -->
@@ -335,7 +379,7 @@
         <!-- TAB 2: Route KPI Breakdown -->
         <div id="tabRoutes" class="tab-content hidden p-5">
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[750px]">
+            <table class="w-full text-left border-collapse min-w-[780px]">
               <thead>
                 <tr class="border-b-2 border-slate-200 text-xs font-bold text-slate-600 uppercase">
                   <th class="py-3 px-3">สายหลัก</th>
@@ -357,7 +401,7 @@
         <!-- TAB 3: Coach Performance Ranking -->
         <div id="tabCoaches" class="tab-content hidden p-5">
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[750px]">
+            <table class="w-full text-left border-collapse min-w-[780px]">
               <thead>
                 <tr class="border-b-2 border-slate-200 text-xs font-bold text-slate-600 uppercase">
                   <th class="py-3 px-3">อันดับ</th>
@@ -382,57 +426,105 @@
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-4 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>ระบบเปรียบเทียบตารางเวลาเดินรถและตรวจวัดผล KPI การดูแล พขร. — รองรับไฟล์ .xls (HTML Table), .xlsx และ .csv</p>
-      <p>ประมวลผลข้อมูลบนเครื่องผู้ใช้ 100% ปลอดภัย</p>
+      <p>ระบบตรวจวัดผล KPI การดูแล พขร. (เที่ยวเดี่ยว) • บริษัท นครชัยแอร์ จำกัด</p>
+      <p>ประมวลผลข้อมูลบนเบราว์เซอร์ 100% และบันทึกการตั้งค่าสายรถอัตโนมัติ</p>
     </div>
   </footer>
 
   <script>
-    // Default 11 Target Routes Configuration
+    // =========================================================================
+    // CONSTANTS & PERSISTENT CONFIGURATION
+    // =========================================================================
+    const CONFIG_STORAGE_KEY = 'nca_driver_care_route_config_v2';
+
     const DEFAULT_ROUTE_CONFIG = {
-      '18':    { name: 'กท.-เชียงใหม่', hours: 8 },
-      '20':    { name: 'กท.-ขอนแก่น', hours: 5 },
-      '22':    { name: 'กท.-อุบลราชธานี', hours: 6 },
-      '23':    { name: 'กท.-เลย / เชียงคาน', hours: 7 },
-      '31':    { name: 'กท.-สุรินทร์', hours: 6 },
-      '32':    { name: 'กท.-บุรีรัมย์', hours: 5 },
-      '34-2':  { name: 'กท.-กันทรลักษ์', hours: 7 },
-      '926':   { name: 'กท.-ศรีสะเกษ', hours: 7 },
-      '929-2': { name: 'กท.-มุกดาหาร', hours: 7 },
-      '945':   { name: 'กท.-หนองคาย', hours: 6 },
-      '98':    { name: 'กท.-อุบลราชธานี (สาย 98)', hours: 7 }
+      '18':    { name: 'กท.-เชียงใหม่', hours: 8, active: true, isDefault: true },
+      '20':    { name: 'กท.-ขอนแก่น', hours: 5, active: true, isDefault: true },
+      '22':    { name: 'กท.-อุบลราชธานี', hours: 6, active: true, isDefault: true },
+      '23':    { name: 'กท.-เลย / เชียงคาน', hours: 7, active: true, isDefault: true },
+      '31':    { name: 'กท.-สุรินทร์', hours: 6, active: true, isDefault: true },
+      '32':    { name: 'กท.-บุรีรัมย์', hours: 5, active: true, isDefault: true },
+      '34-2':  { name: 'กท.-กันทรลักษ์', hours: 7, active: true, isDefault: true },
+      '926':   { name: 'กท.-ศรีสะเกษ', hours: 7, active: true, isDefault: true },
+      '929-2': { name: 'กท.-มุกดาหาร', hours: 7, active: true, isDefault: true },
+      '945':   { name: 'กท.-หนองคาย', hours: 6, active: true, isDefault: true },
+      '98':    { name: 'กท.-อุบลราชธานี (สาย 98)', hours: 7, active: true, isDefault: true }
     };
 
-    const ALL_POSSIBLE_HOURS = ['ชม.4', 'ชม.5', 'ชม.6', 'ชม.7', 'ชม.8'];
     const EXPECTED_ACTIVITY = {
       'ชม.4': 'ผ้าเย็น',
       'ชม.5': 'พูดคุย',
       'ชม.6': 'ผ้าเย็น',
       'ชม.7': 'พูดคุย',
-      'ชม.8': 'ผ้าเย็น'
+      'ชม.8': 'ผ้าเย็น',
+      'ชม.9': 'พูดคุย',
+      'ชม.10': 'ผ้าเย็น',
+      'ชม.11': 'พูดคุย',
+      'ชม.12': 'ผ้าเย็น'
     };
 
-    // State
-    let routeConfig = JSON.parse(JSON.stringify(DEFAULT_ROUTE_CONFIG));
-    let rawScheduleTrips = [];     // All valid trips parsed from queue schedule
-    let rawLogEntries = [];        // All parsed log entries from LINE Bot
-    let auditedTrips = [];         // Filtered single-driver target trips with KPI match
-    let filteredAuditedTrips = []; // Filtered by UI controls
+    // Application State
+    let routeConfig = {};
+    let autoIncludeNewRoutes = true;
+    let rawScheduleTrips = [];
+    let rawLogEntries = [];
+    let auditedTrips = [];
+    let filteredAuditedTrips = [];
 
-    // Initialize
+    // =========================================================================
+    // INITIALIZATION & STORAGE
+    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
+      loadRouteConfigFromStorage();
       renderRouteConfigPanel();
       setupEventListeners();
       lucide.createIcons();
     });
 
-    // Toast Helper
-    function showToast(msg, type = 'success') {
+    function loadRouteConfigFromStorage() {
+      try {
+        const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.routes) {
+            routeConfig = parsed.routes;
+            autoIncludeNewRoutes = parsed.autoIncludeNewRoutes !== false;
+            document.getElementById('toggleAutoIncludeNewRoutes').checked = autoIncludeNewRoutes;
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load saved route config:', err);
+      }
+      routeConfig = JSON.parse(JSON.stringify(DEFAULT_ROUTE_CONFIG));
+      autoIncludeNewRoutes = true;
+    }
+
+    function saveRouteConfigToStorage() {
+      try {
+        localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({
+          routes: routeConfig,
+          autoIncludeNewRoutes
+        }));
+      } catch (err) {
+        console.warn('Could not save route config:', err);
+      }
+    }
+
+    // =========================================================================
+    // TOAST HELPER (NO alert() USED)
+    // =========================================================================
+    function showToast(message, type = 'success') {
       const banner = document.getElementById('toastBanner');
       const msgEl = document.getElementById('toastMessage');
       const iconEl = document.getElementById('toastIcon');
 
-      banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-blue-50', 'border-blue-200', 'text-blue-800');
+      banner.classList.remove(
+        'hidden',
+        'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
+        'bg-rose-50', 'border-rose-200', 'text-rose-800',
+        'bg-blue-50', 'border-blue-200', 'text-blue-800'
+      );
 
       if (type === 'error') {
         banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
@@ -445,7 +537,7 @@
         iconEl.setAttribute('data-lucide', 'check-circle-2');
       }
 
-      msgEl.textContent = msg;
+      msgEl.textContent = message;
       lucide.createIcons();
     }
 
@@ -453,31 +545,104 @@
       document.getElementById('toastBanner').classList.add('hidden');
     }
 
-    // Setup Event Listeners
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
     function setupEventListeners() {
       document.getElementById('btnToggleSettings').addEventListener('click', () => {
         document.getElementById('settingsPanel').classList.toggle('hidden');
       });
 
-      document.getElementById('btnResetRoutes').addEventListener('click', () => {
-        routeConfig = JSON.parse(JSON.stringify(DEFAULT_ROUTE_CONFIG));
-        renderRouteConfigPanel();
-        recomputeAudit();
-        showToast('คืนค่าเกณฑ์ชั่วโมงวิ่งมาตรฐานทั้ง 11 สายเรียบร้อยแล้ว', 'info');
+      document.getElementById('toggleAutoIncludeNewRoutes').addEventListener('change', (e) => {
+        autoIncludeNewRoutes = e.target.checked;
+        saveRouteConfigToStorage();
+        if (rawScheduleTrips.length > 0) {
+          recomputeAudit();
+        }
+        showToast(
+          autoIncludeNewRoutes
+            ? 'เปิดโหมดดึงสายอื่นเพิ่มเติมที่มี พขร. เดี่ยวอัตโนมัติแล้ว'
+            : 'ปิดโหมดดึงสายใหม่อัตโนมัติ (แสดงเฉพาะสายที่เปิดใช้งานในรายการ)',
+          'info'
+        );
       });
 
-      document.getElementById('btnLoadDemo').addEventListener('click', loadDemoData);
+      document.getElementById('btnResetRoutes').addEventListener('click', () => {
+        routeConfig = JSON.parse(JSON.stringify(DEFAULT_ROUTE_CONFIG));
+        autoIncludeNewRoutes = true;
+        document.getElementById('toggleAutoIncludeNewRoutes').checked = true;
+        saveRouteConfigToStorage();
+        renderRouteConfigPanel();
+        if (rawScheduleTrips.length > 0) {
+          recomputeAudit();
+        }
+        showToast('คืนค่าสายรถและชั่วโมงวิ่งเริ่มต้น 11 สายเรียบร้อยแล้ว', 'info');
+      });
+
+      document.getElementById('addRouteForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const codeInput = document.getElementById('newRouteCode');
+        const nameInput = document.getElementById('newRouteName');
+        const hoursInput = document.getElementById('newRouteHours');
+
+        const cleanCode = codeInput.value.trim().replace(/^สาย\s*/i, '');
+        const cleanName = nameInput.value.trim() || `เส้นทางสาย ${cleanCode}`;
+        let hoursVal = parseInt(hoursInput.value, 10);
+        if (isNaN(hoursVal) || hoursVal < 4) hoursVal = 4;
+        if (hoursVal > 12) hoursVal = 12;
+
+        if (!cleanCode) {
+          showToast('กรุณาระบรหัสสายรถก่อนบันทึก', 'error');
+          return;
+        }
+
+        const existed = Boolean(routeConfig[cleanCode]);
+        routeConfig[cleanCode] = {
+          name: cleanName,
+          hours: hoursVal,
+          active: true,
+          isDefault: routeConfig[cleanCode]?.isDefault || false
+        };
+
+        saveRouteConfigToStorage();
+        renderRouteConfigPanel();
+        if (rawScheduleTrips.length > 0) {
+          recomputeAudit();
+        }
+
+        codeInput.value = '';
+        nameInput.value = '';
+        hoursInput.value = '6';
+        showToast(
+          existed
+            ? `อัปเดตข้อมูลสาย ${cleanCode} (${hoursVal} ชม.) เรียบร้อยแล้ว`
+            : `เพิ่มสายใหม่ "สาย ${cleanCode}" (${hoursVal} ชม.) เรียบร้อยแล้ว`,
+          'success'
+        );
+      });
+
+      document.getElementById('btnLoadSample').addEventListener('click', loadSampleData);
 
       // File 1: Schedule Upload & Drag-n-Drop
       const fileScheduleInput = document.getElementById('fileScheduleInput');
       const dropZoneSchedule = document.getElementById('dropZoneSchedule');
-      fileScheduleInput.addEventListener('change', (e) => handleScheduleFile(e.target.files[0]));
+      fileScheduleInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleScheduleFile(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
       setupDropZone(dropZoneSchedule, handleScheduleFile);
 
       // File 2: Log Upload & Drag-n-Drop
       const fileLogInput = document.getElementById('fileLogInput');
       const dropZoneLog = document.getElementById('dropZoneLog');
-      fileLogInput.addEventListener('change', (e) => handleLogFile(e.target.files[0]));
+      fileLogInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleLogFile(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
       setupDropZone(dropZoneLog, handleLogFile);
 
       // Filters
@@ -522,25 +687,44 @@
       });
     }
 
-    // Render Editable Route Hours Config Grid
+    // =========================================================================
+    // ROUTE CONFIGURATION PANEL RENDERING
+    // =========================================================================
     function renderRouteConfigPanel() {
       const grid = document.getElementById('routeConfigGrid');
       grid.innerHTML = '';
 
-      Object.keys(routeConfig).forEach(code => {
+      const codes = Object.keys(routeConfig).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      const activeCount = codes.filter(c => routeConfig[c].active !== false).length;
+      document.getElementById('btnSettingsLabel').textContent = `ตั้งค่าชั่วโมงวิ่ง (${activeCount} สาย)`;
+
+      codes.forEach(code => {
         const cfg = routeConfig[code];
+        const isActive = cfg.active !== false;
+
         const card = document.createElement('div');
-        card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col justify-between';
+        card.className = `rounded-xl p-3 border flex flex-col justify-between transition ${
+          isActive ? 'bg-slate-50 border-slate-200' : 'bg-slate-100/60 border-slate-200/60 opacity-65'
+        }`;
+
         card.innerHTML = `
           <div>
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1">
               <span class="font-bold text-blue-950 text-sm">สาย ${code}</span>
-              <span class="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-semibold">ชม.4-${cfg.hours}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-semibold">ชม.4-${cfg.hours}</span>
+                <input type="checkbox" title="เปิด/ปิดการใช้งานสายนี้" data-toggle-route="${code}" ${isActive ? 'checked' : ''} class="route-active-toggle rounded text-blue-700 cursor-pointer" />
+                ${!cfg.isDefault ? `
+                  <button type="button" title="ลบสายที่เพิ่มเอง" data-delete-route="${code}" class="route-delete-btn text-slate-400 hover:text-rose-600 p-0.5 cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                ` : ''}
+              </div>
             </div>
             <p class="text-[11px] text-slate-500 truncate mt-0.5" title="${cfg.name}">${cfg.name}</p>
           </div>
-          <div class="mt-2 flex items-center justify-between gap-1 pt-2 border-t border-slate-200/70">
-            <label class="text-[11px] text-slate-600 font-medium">วิ่ง (ชม.):</label>
+          <div class="mt-2.5 flex items-center justify-between gap-1 pt-2 border-t border-slate-200/70">
+            <label class="text-[11px] text-slate-600 font-medium">วิ่งปลายทาง (ชม.):</label>
             <input type="number" min="4" max="12" value="${cfg.hours}" data-route-code="${code}"
               class="route-hour-input w-14 text-center font-bold text-xs bg-white border border-slate-300 rounded-lg py-1 focus:border-blue-600 focus:outline-none" />
           </div>
@@ -556,31 +740,56 @@
           if (val > 12) val = 12;
           e.target.value = val;
           routeConfig[code].hours = val;
+          saveRouteConfigToStorage();
           renderRouteConfigPanel();
-          recomputeAudit();
+          if (rawScheduleTrips.length > 0) recomputeAudit();
           showToast(`อัปเดตชั่วโมงวิ่งสาย ${code} เป็น ${val} ชั่วโมงแล้ว`, 'info');
         });
       });
+
+      document.querySelectorAll('.route-active-toggle').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+          const code = e.target.getAttribute('data-toggle-route');
+          routeConfig[code].active = e.target.checked;
+          saveRouteConfigToStorage();
+          renderRouteConfigPanel();
+          if (rawScheduleTrips.length > 0) recomputeAudit();
+        });
+      });
+
+      document.querySelectorAll('.route-delete-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const code = e.currentTarget.getAttribute('data-delete-route');
+          delete routeConfig[code];
+          saveRouteConfigToStorage();
+          renderRouteConfigPanel();
+          if (rawScheduleTrips.length > 0) recomputeAudit();
+          showToast(`ลบสาย ${code} ออกจากรายการตั้งค่าแล้ว`, 'info');
+        });
+      });
+
+      lucide.createIcons();
     }
 
-    // Normalize Route Code: preserve 34-2 and 929-2; strip -1, -2, -3 and text for others
+    // =========================================================================
+    // NORMALIZATION HELPERS
+    // =========================================================================
+    // Rule: Strip trailing -1, -2, -3 etc., except preserve 34-2 and 929-2
     function normalizeRouteKey(rawStr) {
       if (!rawStr) return '';
       const str = String(rawStr).trim();
 
-      // Explicit exceptions requested by user
       if (/(?:^|\D)34-2(?:\D|$)/.test(str)) return '34-2';
       if (/(?:^|\D)929-2(?:\D|$)/.test(str)) return '929-2';
 
-      // Match leading digits (e.g., "18-1 กท.-เชียงใหม่" -> "18", "สาย 20 กท.-ขก." -> "20", "926-2" -> "926")
-      const match = str.match(/(?:สาย\s*)?(\d{2,4})/);
+      // Match route number before dash-suffix (e.g. "18-1 กท.-ชม." -> "18", "สาย 20-2" -> "20", "99" -> "99")
+      const match = str.match(/(?:สาย\s*)?(\d{1,4})(?:-\d+)?/);
       if (match) {
         return match[1];
       }
       return '';
     }
 
-    // Normalize Trip Time (e.g., "20.45", "20:45:00", "9:00" -> "20:45", "09:00")
     function normalizeTripTime(rawTime) {
       if (!rawTime) return '';
       if (rawTime instanceof Date && !isNaN(rawTime)) {
@@ -596,7 +805,6 @@
       return str;
     }
 
-    // Check if personnel cell is empty or '-'
     function isEmptyPerson(val) {
       if (val === null || val === undefined) return true;
       const s = String(val).trim();
@@ -604,7 +812,7 @@
     }
 
     // =========================================================================
-    // FILE 1 PARSER: Queue Schedule (.xls HTML table OR binary .xlsx/.csv)
+    // FILE 1: SCHEDULE PARSER (.xls HTML table, .xlsx, .csv)
     // =========================================================================
     function handleScheduleFile(file) {
       if (!file) return;
@@ -612,8 +820,6 @@
       const readerText = new FileReader();
       readerText.onload = function(e) {
         const textContent = e.target.result || '';
-
-        // Check if .xls is actually an HTML table exported from web system
         if (textContent.includes('<table') || textContent.includes('<tr')) {
           try {
             const rows = parseHtmlTableSchedule(textContent);
@@ -622,11 +828,10 @@
               return;
             }
           } catch (err) {
-            console.warn('HTML table parse fallback to SheetJS:', err);
+            console.warn('HTML table fallback to SheetJS:', err);
           }
         }
 
-        // Otherwise read as binary ArrayBuffer with SheetJS
         const readerBin = new FileReader();
         readerBin.onload = function(ev) {
           try {
@@ -646,7 +851,6 @@
       readerText.readAsText(file, 'utf-8');
     }
 
-    // Parse HTML <table> inside .xls file
     function parseHtmlTableSchedule(htmlStr) {
       const parser = new DOMParser();
       const doc = parser.parseFromString(htmlStr, 'text/html');
@@ -657,10 +861,9 @@
       return parseArrayOfArraysSchedule(aoa);
     }
 
-    // Convert 2D array from schedule into structured trip objects
     function parseArrayOfArraysSchedule(aoa) {
       let headerIdx = -1;
-      for (let i = 0; i < Math.min(aoa.length, 25); i++) {
+      for (let i = 0; i < Math.min(aoa.length, 30); i++) {
         const rowStr = aoa[i].join(' ');
         if (rowStr.includes('สายรถ') && rowStr.includes('เที่ยวเวลา')) {
           headerIdx = i;
@@ -692,7 +895,6 @@
         if (!row || row.length === 0) continue;
 
         const rawRoute = String(row[idxRoute] || '').trim();
-        // Skip group header rows ("สายรถ : ...") and summary rows ("รวม : ...")
         if (!rawRoute || rawRoute.startsWith('สายรถ') || rawRoute.startsWith('รวม')) continue;
 
         const tripTime = normalizeTripTime(row[idxTime]);
@@ -713,7 +915,7 @@
         const queueStatus = idxStatus >= 0 ? String(row[idxStatus] || '-').trim() : '-';
         const routeKey = normalizeRouteKey(rawRoute);
 
-        // Single-Driver Rule: Has a driver AND no พ่วง 1 AND no พ่วง 2
+        // Single-driver check: must have driver and NO พ่วง 1 / พ่วง 2
         const hasDriver = !isEmptyPerson(dMain) || !isEmptyPerson(dTrain);
         const hasCoDriver = !isEmptyPerson(co1) || !isEmptyPerson(co2);
         const isSingleDriver = hasDriver && !hasCoDriver;
@@ -724,8 +926,6 @@
           busNo: busNo || '-',
           tripTime,
           driverName,
-          coDriver1: isEmptyPerson(co1) ? '-' : co1,
-          coDriver2: isEmptyPerson(co2) ? '-' : co2,
           coachName,
           queueStatus,
           isSingleDriver
@@ -742,6 +942,28 @@
       }
 
       rawScheduleTrips = rows;
+
+      // Auto-discover any new routes that have single-driver trips if enabled
+      let discoveredNewCount = 0;
+      if (autoIncludeNewRoutes) {
+        rows.forEach(t => {
+          if (t.isSingleDriver && t.routeKey && !routeConfig[t.routeKey]) {
+            routeConfig[t.routeKey] = {
+              name: t.rawRoute || `สาย ${t.routeKey}`,
+              hours: 6, // Default 6 hours (ชม.4 - ชม.6); editable in settings panel
+              active: true,
+              isDefault: false,
+              isAutoDiscovered: true
+            };
+            discoveredNewCount++;
+          }
+        });
+        if (discoveredNewCount > 0) {
+          saveRouteConfigToStorage();
+          renderRouteConfigPanel();
+        }
+      }
+
       recomputeAudit();
 
       const statusBox = document.getElementById('scheduleStatusBox');
@@ -750,16 +972,20 @@
           <i data-lucide="check-circle-2" class="w-4 h-4"></i>
           <span>${fileName}</span>
         </span>
-        <span class="bg-blue-100 text-blue-900 font-bold px-2 py-0.5 rounded-md">
+        <span class="bg-blue-100 text-blue-900 font-bold px-2.5 py-0.5 rounded-md">
           ทั้งหมด ${rows.length} เที่ยว | เที่ยวเดี่ยวเข้าเกณฑ์ ${auditedTrips.length} เที่ยว
         </span>
       `;
       lucide.createIcons();
-      showToast(`อ่านตารางเดินรถ "${fileName}" สำเร็จ: พบเที่ยวเดี่ยวใน 11 สายเป้าหมาย ${auditedTrips.length} เที่ยว`, 'success');
+
+      const extraMsg = discoveredNewCount > 0
+        ? ` และพบสายเพิ่มเติมที่มี พขร. เดี่ยวอีก ${discoveredNewCount} สายอัตโนมัติ (ตั้งค่าชั่วโมงวิ่งได้ในปุ่มตั้งค่า)`
+        : '';
+      showToast(`อ่านตารางเดินรถ "${fileName}" สำเร็จ: พบเที่ยวเดี่ยว ${auditedTrips.length} เที่ยว${extraMsg}`, 'success');
     }
 
     // =========================================================================
-    // FILE 2 PARSER: LINE Bot Log (.xlsx / .csv)
+    // FILE 2: LINE BOT LOG PARSER (.xlsx / .csv)
     // =========================================================================
     function handleLogFile(file) {
       if (!file) return;
@@ -802,32 +1028,24 @@
         let activity = String(row['กิจกรรม'] || '-').trim();
         const imageUrl = String(row['ลิงก์รูปภาพ'] || '-').trim();
 
-        // Parse timestamp string
         let timeSentStr = '';
-        let ms = 0;
         if (tsRaw instanceof Date && !isNaN(tsRaw)) {
           timeSentStr = `${String(tsRaw.getHours()).padStart(2, '0')}:${String(tsRaw.getMinutes()).padStart(2, '0')}`;
-          ms = tsRaw.getTime();
         } else {
           const m = String(tsRaw).match(/(\d{1,2}):(\d{2})/);
           if (m) timeSentStr = `${m[1].padStart(2, '0')}:${m[2]}`;
-          const dt = new Date(String(tsRaw).replace(' ', 'T'));
-          if (!isNaN(dt)) ms = dt.getTime();
         }
 
-        // Extract routeKey from routeCol first, fallback to groupCol or message
         let routeKey = normalizeRouteKey(routeCol);
         if (!routeKey) routeKey = normalizeRouteKey(groupCol);
         if (!routeKey) routeKey = normalizeRouteKey(message);
 
-        // Extract tripTime from tripTimeRaw or message
         let tripTime = normalizeTripTime(tripTimeRaw);
         if (!tripTime || tripTime === '-') {
           const tm = message.match(/(?:เที่ยว\s*)?([01]?\d|2[0-3])[:.]([0-5]\d)/);
           if (tm) tripTime = `${tm[1].padStart(2, '0')}:${tm[2]}`;
         }
 
-        // Fallback hourLabel & activity from message
         if (hourLabel === '-' && message) {
           const hm = message.match(/ชม\.?\s*([4-9]|1[0-2])/);
           if (hm) hourLabel = `ชม.${hm[1]}`;
@@ -849,7 +1067,6 @@
           hourLabel,
           activity,
           timeSentStr,
-          ms,
           imageUrl: imageUrl.startsWith('http') ? imageUrl : '',
           attachedImages: imageUrl.startsWith('http') ? [imageUrl] : []
         };
@@ -861,7 +1078,6 @@
         }
       });
 
-      // Attach image URLs to matching text report
       imageRows.forEach(img => {
         if (!img.imageUrl) return;
         const match = normalizedLogs.find(rep =>
@@ -875,7 +1091,9 @@
       });
 
       rawLogEntries = normalizedLogs;
-      recomputeAudit();
+      if (rawScheduleTrips.length > 0) {
+        recomputeAudit();
+      }
 
       const statusBox = document.getElementById('logStatusBox');
       statusBox.innerHTML = `
@@ -883,7 +1101,7 @@
           <i data-lucide="check-circle-2" class="w-4 h-4"></i>
           <span>${fileName}</span>
         </span>
-        <span class="bg-emerald-100 text-emerald-900 font-bold px-2 py-0.5 rounded-md">
+        <span class="bg-emerald-100 text-emerald-900 font-bold px-2.5 py-0.5 rounded-md">
           อ่านรายงานจริง ${normalizedLogs.length} รายการ
         </span>
       `;
@@ -897,23 +1115,47 @@
     }
 
     // =========================================================================
-    // CORE AUDIT COMPARISON ENGINE
+    // AUDIT ENGINE (ชม.4 UP TO EACH ROUTE'S DRIVING HOURS)
     // =========================================================================
+    function getMaxDisplayedHour() {
+      let maxH = 8;
+      Object.values(routeConfig).forEach(cfg => {
+        if (cfg.active !== false && cfg.hours > maxH) {
+          maxH = Math.min(cfg.hours, 12);
+        }
+      });
+      return maxH;
+    }
+
+    function getHourSlotsUpTo(maxH) {
+      const slots = [];
+      for (let h = 4; h <= Math.min(Math.max(maxH, 8), 12); h++) {
+        slots.push(`ชม.${h}`);
+      }
+      return slots;
+    }
+
     function recomputeAudit() {
       if (rawScheduleTrips.length === 0) return;
 
-      // Filter only Single-Driver trips belonging to configured target routes
-      const qualifying = rawScheduleTrips.filter(t => t.isSingleDriver && routeConfig[t.routeKey]);
+      const qualifying = rawScheduleTrips.filter(t => {
+        if (!t.isSingleDriver || !t.routeKey) return false;
+        const cfg = routeConfig[t.routeKey];
+        if (cfg) {
+          return cfg.active !== false;
+        }
+        return autoIncludeNewRoutes;
+      });
 
       auditedTrips = qualifying.map(trip => {
-        const maxHour = routeConfig[trip.routeKey].hours;
-        // Build required hours from ชม.4 up to maxHour (capped at ชม.8 for standard 4..8 matrix)
+        const cfg = routeConfig[trip.routeKey] || { name: trip.rawRoute, hours: 6, active: true };
+        const maxHour = Math.min(Math.max(parseInt(cfg.hours, 10) || 6, 4), 12);
+
         const requiredSlots = [];
-        for (let h = 4; h <= Math.min(maxHour, 8); h++) {
+        for (let h = 4; h <= maxHour; h++) {
           requiredSlots.push(`ชม.${h}`);
         }
 
-        // Find matching logs for this Route Key + Trip Time
         const matchingLogs = rawLogEntries.filter(log =>
           log.routeKey === trip.routeKey && log.tripTime === trip.tripTime
         );
@@ -921,13 +1163,13 @@
         const slotResults = {};
         let completedCount = 0;
 
-        ALL_POSSIBLE_HOURS.forEach(slot => {
+        const allSlots = getHourSlotsUpTo(getMaxDisplayedHour());
+        allSlots.forEach(slot => {
           if (!requiredSlots.includes(slot)) {
             slotResults[slot] = { status: 'NOT_REQUIRED' };
             return;
           }
 
-          // Check if log has this specific hour OR if this is the final hour of the route and log reported "ปลายทาง"
           const isFinalSlot = slot === requiredSlots[requiredSlots.length - 1];
           const foundLogs = matchingLogs.filter(l =>
             l.hourLabel === slot || (isFinalSlot && (l.hourLabel === 'ปลายทาง' || l.activity === 'ปลายทาง'))
@@ -940,7 +1182,7 @@
             slotResults[slot] = {
               status: 'DONE',
               timeSent: latest.timeSentStr || '-',
-              activity: latest.activity !== '-' ? latest.activity : EXPECTED_ACTIVITY[slot],
+              activity: latest.activity !== '-' ? latest.activity : (EXPECTED_ACTIVITY[slot] || 'รายงานแล้ว'),
               sender: latest.sender,
               images
             };
@@ -954,6 +1196,7 @@
 
         return {
           ...trip,
+          routeName: cfg.name,
           maxHour,
           requiredSlots,
           targetCount,
@@ -974,11 +1217,12 @@
       const currentVal = select.value;
       const availableRoutes = [...new Set(auditedTrips.map(t => t.routeKey))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
-      select.innerHTML = `<option value="ALL">ทุกสายเป้าหมาย (${availableRoutes.length} สาย)</option>`;
+      select.innerHTML = `<option value="ALL">ทุกสายที่มีเที่ยวเดี่ยว (${availableRoutes.length} สาย)</option>`;
       availableRoutes.forEach(code => {
+        const cfg = routeConfig[code];
         const opt = document.createElement('option');
         opt.value = code;
-        opt.textContent = `สาย ${code} (${routeConfig[code]?.name || ''}) — วิ่ง ${routeConfig[code]?.hours || '-'} ชม.`;
+        opt.textContent = `สาย ${code} (${cfg?.name || ''}) — วิ่ง ${cfg?.hours || '-'} ชม.`;
         select.appendChild(opt);
       });
 
@@ -987,7 +1231,9 @@
       }
     }
 
-    // Apply UI Filters & Re-render Dashboard
+    // =========================================================================
+    // FILTERING & RENDERING
+    // =========================================================================
     function applyFilters() {
       const routeVal = document.getElementById('filterRoute').value;
       const statusVal = document.getElementById('filterStatus').value;
@@ -1013,7 +1259,6 @@
       lucide.createIcons();
     }
 
-    // Render Top 4 KPI Cards
     function renderKPICards(trips) {
       const totalTarget = trips.reduce((s, t) => s + t.targetCount, 0);
       const totalDone = trips.reduce((s, t) => s + t.completedCount, 0);
@@ -1056,15 +1301,39 @@
       document.getElementById('kpiIncompleteTripsText').textContent = `(ขาด ${incompleteTrips.toLocaleString()} เที่ยว)`;
     }
 
-    // Render Tab 1: Trip-by-Trip Audit Matrix
     function renderTripTable(trips) {
+      const thead = document.getElementById('tripTableHead');
       const tbody = document.getElementById('tripTableBody');
+      const slots = getHourSlotsUpTo(getMaxDisplayedHour());
+
+      const slotHeadersHtml = slots.map(slot => {
+        const act = EXPECTED_ACTIVITY[slot] || '';
+        const colorCls = act === 'ผ้าเย็น' ? 'text-amber-300' : 'text-sky-300';
+        return `
+          <th class="py-3 px-2.5 text-center font-semibold bg-blue-900 border-l border-blue-800">
+            ${slot}<br><span class="text-[10px] font-normal ${colorCls}">(${act})</span>
+          </th>
+        `;
+      }).join('');
+
+      thead.innerHTML = `
+        <tr class="bg-blue-950 text-white text-xs">
+          <th class="py-3 px-3 font-semibold">สายหลัก</th>
+          <th class="py-3 px-3 font-semibold">เส้นทาง / เบอร์รถ</th>
+          <th class="py-3 px-3 font-semibold">เที่ยวเวลา</th>
+          <th class="py-3 px-3 font-semibold">พขร. (เที่ยวเดี่ยว)</th>
+          <th class="py-3 px-3 font-semibold">โค้ช (พนง.ต้อนรับ)</th>
+          <th class="py-3 px-3 text-center font-semibold">สำเร็จ (%)</th>
+          ${slotHeadersHtml}
+        </tr>
+      `;
+
       tbody.innerHTML = '';
 
       if (trips.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="11" class="py-12 text-center text-slate-400">
+            <td colspan="${6 + slots.length}" class="py-12 text-center text-slate-400">
               <div class="flex flex-col items-center justify-center gap-2">
                 <i data-lucide="search-x" class="w-8 h-8 text-slate-300"></i>
                 <p class="text-sm font-semibold">ไม่พบเที่ยวรถเดี่ยวที่ตรงกับเงื่อนไข</p>
@@ -1085,7 +1354,7 @@
             ? 'bg-amber-100 text-amber-800 border-amber-200'
             : 'bg-rose-100 text-rose-800 border-rose-200';
 
-        const slotCells = ALL_POSSIBLE_HOURS.map(slot => {
+        const slotCells = slots.map(slot => {
           const info = trip.slotResults[slot];
           if (!info || info.status === 'NOT_REQUIRED') {
             return `
@@ -1162,21 +1431,24 @@
       });
     }
 
-    // Render Tab 2: Route KPI Breakdown
     function renderRouteSummary(trips) {
       const tbody = document.getElementById('routeSummaryBody');
       tbody.innerHTML = '';
 
-      const routeKeys = Object.keys(routeConfig);
-      routeKeys.forEach(code => {
-        const cfg = routeConfig[code];
+      const codesInTrips = new Set(trips.map(t => t.routeKey));
+      const allCodes = [...new Set([...Object.keys(routeConfig), ...codesInTrips])]
+        .filter(code => (routeConfig[code]?.active !== false) || codesInTrips.has(code))
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+      allCodes.forEach(code => {
+        const cfg = routeConfig[code] || { name: `สาย ${code}`, hours: 6 };
         const sub = trips.filter(t => t.routeKey === code);
         const target = sub.reduce((s, t) => s + t.targetCount, 0);
         const done = sub.reduce((s, t) => s + t.completedCount, 0);
         const pct = target > 0 ? Math.round((done / target) * 100) : 0;
 
         const barColor = sub.length === 0 ? 'bg-slate-300' : (pct >= 80 ? 'bg-emerald-500' : (pct >= 50 ? 'bg-amber-400' : 'bg-rose-500'));
-        const reqLabel = `ชม.4 - ชม.${Math.min(cfg.hours, 8)}`;
+        const reqLabel = `ชม.4 - ชม.${cfg.hours}`;
 
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50';
@@ -1205,7 +1477,6 @@
       });
     }
 
-    // Render Tab 3: Coach Performance Ranking
     function renderCoachSummary(trips) {
       const tbody = document.getElementById('coachSummaryBody');
       tbody.innerHTML = '';
@@ -1214,13 +1485,7 @@
       trips.forEach(t => {
         const name = t.coachName || 'ไม่ระบุโค้ช';
         if (!coachMap.has(name)) {
-          coachMap.set(name, {
-            coachName: name,
-            routes: new Set(),
-            tripCount: 0,
-            target: 0,
-            done: 0
-          });
+          coachMap.set(name, { coachName: name, routes: new Set(), tripCount: 0, target: 0, done: 0 });
         }
         const item = coachMap.get(name);
         item.routes.add(`สาย ${t.routeKey}`);
@@ -1264,50 +1529,58 @@
       });
     }
 
-    // Export 3-Sheet Excel Report
+    // =========================================================================
+    // EXPORT TO EXCEL (.xlsx)
+    // =========================================================================
     function exportAuditExcel() {
       if (filteredAuditedTrips.length === 0) {
         showToast('ไม่มีข้อมูลสำหรับส่งออก กรุณาอัปโหลดไฟล์หรือโหลดข้อมูลตัวอย่างก่อน', 'error');
         return;
       }
 
+      const slots = getHourSlotsUpTo(getMaxDisplayedHour());
       const formatCell = (info) => {
         if (!info || info.status === 'NOT_REQUIRED') return 'ไม่ต้องส่ง';
         if (info.status === 'MISSING') return 'ขาดส่ง';
         return `${info.timeSent} (${info.activity})`;
       };
 
-      const sheet1Data = filteredAuditedTrips.map(t => ({
-        'สายหลัก': t.routeKey,
-        'เส้นทางเต็ม': t.rawRoute,
-        'เบอร์รถ': t.busNo,
-        'เที่ยวเวลา': t.tripTime,
-        'พขร. (เที่ยวเดี่ยว)': t.driverName,
-        'โค้ช (พนักงานต้อนรับ)': t.coachName,
-        'ชั่วโมงวิ่ง (ชม.)': t.maxHour,
-        'เป้าหมาย (รอบ)': t.targetCount,
-        'ทำได้ (รอบ)': t.completedCount,
-        'ความสำเร็จ (%)': `${t.compliancePct}%`,
-        'ชม.4 (ผ้าเย็น)': formatCell(t.slotResults['ชม.4']),
-        'ชม.5 (พูดคุย)': formatCell(t.slotResults['ชม.5']),
-        'ชม.6 (ผ้าเย็น)': formatCell(t.slotResults['ชม.6']),
-        'ชม.7 (พูดคุย)': formatCell(t.slotResults['ชม.7']),
-        'ชม.8 (ผ้าเย็น)': formatCell(t.slotResults['ชม.8'])
-      }));
+      const sheet1Data = filteredAuditedTrips.map(t => {
+        const rowObj = {
+          'สายหลัก': t.routeKey,
+          'เส้นทางเต็ม': t.rawRoute,
+          'เบอร์รถ': t.busNo,
+          'เที่ยวเวลา': t.tripTime,
+          'พขร. (เที่ยวเดี่ยว)': t.driverName,
+          'โค้ช (พนักงานต้อนรับ)': t.coachName,
+          'ชั่วโมงวิ่ง (ชม.)': t.maxHour,
+          'เป้าหมาย (รอบ)': t.targetCount,
+          'ทำได้ (รอบ)': t.completedCount,
+          'ความสำเร็จ (%)': `${t.compliancePct}%`
+        };
+        slots.forEach(s => {
+          rowObj[`${s} (${EXPECTED_ACTIVITY[s] || ''})`] = formatCell(t.slotResults[s]);
+        });
+        return rowObj;
+      });
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1Data), 'เปรียบเทียบรายเที่ยว');
 
-      // Sheet 2: Route Summary
-      const sheet2Data = Object.keys(routeConfig).map(code => {
+      const codesInTrips = new Set(filteredAuditedTrips.map(t => t.routeKey));
+      const allCodes = [...new Set([...Object.keys(routeConfig), ...codesInTrips])]
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+      const sheet2Data = allCodes.map(code => {
+        const cfg = routeConfig[code] || { name: `สาย ${code}`, hours: 6 };
         const sub = filteredAuditedTrips.filter(t => t.routeKey === code);
         const target = sub.reduce((s, t) => s + t.targetCount, 0);
         const done = sub.reduce((s, t) => s + t.completedCount, 0);
         const pct = target > 0 ? Math.round((done / target) * 100) : 0;
         return {
           'สายหลัก': code,
-          'เส้นทาง': routeConfig[code].name,
-          'ระยะเวลาวิ่ง (ชม.)': routeConfig[code].hours,
+          'เส้นทาง': cfg.name,
+          'ระยะเวลาวิ่ง (ชม.)': cfg.hours,
           'จำนวนเที่ยวเดี่ยว': sub.length,
           'รอบเป้าหมาย': target,
           'รอบที่ส่งแล้ว': done,
@@ -1316,7 +1589,6 @@
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2Data), 'สรุปรายสายรถ');
 
-      // Sheet 3: Coach Summary
       const coachMap = new Map();
       filteredAuditedTrips.forEach(t => {
         const name = t.coachName || 'ไม่ระบุโค้ช';
@@ -1337,51 +1609,33 @@
 
       const dateStr = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(wb, `KPI_ดูแล_พขร_เที่ยวเดี่ยว_${dateStr}.xlsx`);
-      showToast('ส่งออกไฟล์ Excel สรุปผลทั้ง 3 มุมมองเรียบร้อยแล้ว', 'success');
+      showToast('ส่งออกไฟล์ Excel สรุปผลทั้ง 3 ชีตเรียบร้อยแล้ว', 'success');
     }
 
-    // Demo Data Loader (Simulating 2026-11-28 queue-time-All.xls + LINE Bot Log)
-    function loadDemoData() {
+    // =========================================================================
+    // SAMPLE DATA (INCLUDES BOTH EXISTING ROUTES AND AN EXTRA SINGLE-DRIVER ROUTE)
+    // =========================================================================
+    function loadSampleData() {
       const demoSchedule = [
-        // Qualifying Single-Driver Trips
-        { rawRoute: '18-1 กท.-เชียงใหม่', routeKey: '18', busNo: '18-24', tripTime: '20:00', driverName: 'สมชาย ใจดี', coDriver1: '-', coDriver2: '-', coachName: 'ณัฐชา (โค้ช)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
-        { rawRoute: '20-2 กท.-ขอนแก่น', routeKey: '20', busNo: '20-11', tripTime: '21:00', driverName: 'วิชัย รักงาน', coDriver1: '-', coDriver2: '-', coachName: 'กนกวรรณ (โค้ช)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
-        { rawRoute: '22-1 กท.-อุบลราชธานี', routeKey: '22', busNo: '22-08', tripTime: '20:30', driverName: 'ประสิทธิ์ มั่นคง', coDriver1: '-', coDriver2: '-', coachName: 'ศิริพร (โค้ช)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
-        { rawRoute: '34-2 กท.-กันทรลักษ์', routeKey: '34-2', busNo: '34-15', tripTime: '21:15', driverName: 'อนุชา แสงทอง', coDriver1: '-', coDriver2: '-', coachName: 'ปิยะนุช (โค้ช)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
-        { rawRoute: '929-2 กท.-มุกดาหาร', routeKey: '929-2', busNo: '929-04', tripTime: '19:45', driverName: 'เกรียงไกร พูนสุข', coDriver1: '-', coDriver2: '-', coachName: 'สุภาพร (โค้ช)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
-        { rawRoute: '32 กท.-บุรีรัมย์', routeKey: '32', busNo: '32-09', tripTime: '22:00', driverName: 'ธนพล ศรีสุข', coDriver1: '-', coDriver2: '-', coachName: 'ณัฐชา (โค้ช)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
-        // Non-qualifying Double-Driver Trip (Has พ่วง 1 -> Filtered out automatically)
-        { rawRoute: '18-2 กท.-เชียงใหม่', routeKey: '18', busNo: '18-30', tripTime: '20:45', driverName: 'สุรศักดิ์ ทองมี', coDriver1: 'มานะ พ่วงหนึ่ง', coDriver2: '-', coachName: 'อรทัย (โค้ช)', queueStatus: 'ออกรถแล้ว', isSingleDriver: false }
+        { rawRoute: '18-1 กท.-เชียงใหม่', routeKey: '18', busNo: '18-24', tripTime: '20:00', driverName: 'สมชาย ใจดี', coachName: '2-11372 สุธารินี ชาวสองคอน (0627317565)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
+        { rawRoute: '20-2 กท.-ขอนแก่น', routeKey: '20', busNo: '20-11', tripTime: '21:00', driverName: 'วิชัย รักงาน', coachName: '2-9075 จีรภา แฝงบุญ (0894123341)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
+        { rawRoute: '34-2 กท.-กันทรลักษ์', routeKey: '34-2', busNo: '34-15', tripTime: '21:15', driverName: 'อนุชา แสงทอง', coachName: '2-8857 ปิยะนันทน์ คัมภิรานนท์ (0958871122)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
+        // Extra single-driver route outside original 11
+        { rawRoute: '99-1 กท.-นครสวรรค์', routeKey: '99', busNo: '99-02', tripTime: '19:30', driverName: 'เกรียงไกร พูนสุข', coachName: '2-10430 ทักษ์ดนัย อุณวงค์ (0876543210)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
+        // Double-driver trip (filtered out)
+        { rawRoute: '18-2 กท.-เชียงใหม่', routeKey: '18', busNo: '18-30', tripTime: '20:45', driverName: 'สุรศักดิ์ ทองมี', coachName: '2-10912 วราภรณ์ จันทร์เพ็ญ', queueStatus: 'ออกรถแล้ว', isSingleDriver: false }
       ];
 
       const demoLogs = [
-        // สาย 18 เที่ยว 20:00 -> ครบ 5/5 รอบ (ชม.4 - ชม.8)
-        { 'วันเวลาที่ส่ง': '2026-11-28 00:04:00', 'เส้นทาง': '18 กท.-ชม.', 'เที่ยวเวลา': '20.00', 'ชื่อกลุ่ม (สายรถ)': 'สาย 18 เชียงใหม่', 'ชื่อผู้ส่ง': 'ณัฐชา', 'ข้อความ': '18 กท.-ชม. เที่ยว 20.00 ชม.4 ผ้าเย็น', 'รอบชั่วโมง': 'ชม.4', 'กิจกรรม': 'ผ้าเย็น', 'ลิงก์รูปภาพ': 'https://drive.google.com' },
-        { 'วันเวลาที่ส่ง': '2026-11-28 01:02:00', 'เส้นทาง': '18 กท.-ชม.', 'เที่ยวเวลา': '20.00', 'ชื่อกลุ่ม (สายรถ)': 'สาย 18 เชียงใหม่', 'ชื่อผู้ส่ง': 'ณัฐชา', 'ข้อความ': '18 กท.-ชม. เที่ยว 20.00 ชม.5 พูดคุย', 'รอบชั่วโมง': 'ชม.5', 'กิจกรรม': 'พูดคุย', 'ลิงก์รูปภาพ': '-' },
-        { 'วันเวลาที่ส่ง': '2026-11-28 02:05:00', 'เส้นทาง': '18 กท.-ชม.', 'เที่ยวเวลา': '20.00', 'ชื่อกลุ่ม (สายรถ)': 'สาย 18 เชียงใหม่', 'ชื่อผู้ส่ง': 'ณัฐชา', 'ข้อความ': '18 กท.-ชม. เที่ยว 20.00 ชม.6 ผ้าเย็น', 'รอบชั่วโมง': 'ชม.6', 'กิจกรรม': 'ผ้าเย็น', 'ลิงก์รูปภาพ': 'https://drive.google.com' },
-        { 'วันเวลาที่ส่ง': '2026-11-28 03:01:00', 'เส้นทาง': '18 กท.-ชม.', 'เที่ยวเวลา': '20.00', 'ชื่อกลุ่ม (สายรถ)': 'สาย 18 เชียงใหม่', 'ชื่อผู้ส่ง': 'ณัฐชา', 'ข้อความ': '18 กท.-ชม. เที่ยว 20.00 ชม.7 พูดคุย', 'รอบชั่วโมง': 'ชม.7', 'กิจกรรม': 'พูดคุย', 'ลิงก์รูปภาพ': '-' },
-        { 'วันเวลาที่ส่ง': '2026-11-28 04:03:00', 'เส้นทาง': '18 กท.-ชม.', 'เที่ยวเวลา': '20.00', 'ชื่อกลุ่ม (สายรถ)': 'สาย 18 เชียงใหม่', 'ชื่อผู้ส่ง': 'ณัฐชา', 'ข้อความ': '18 กท.-ชม. เที่ยว 20.00 ชม.8 ผ้าเย็น', 'รอบชั่วโมง': 'ชม.8', 'กิจกรรม': 'ผ้าเย็น', 'ลิงก์รูปภาพ': 'https://drive.google.com' },
-
-        // สาย 20 เที่ยว 21:00 -> วิ่ง 5 ชม. (เป้าหมาย ชม.4, ชม.5) ส่งครบ 2/2 รอบ (100%)
-        { 'วันเวลาที่ส่ง': '2026-11-28 01:05:00', 'เส้นทาง': '20 กท.-ขก.', 'เที่ยวเวลา': '21.00', 'ชื่อกลุ่ม (สายรถ)': 'สาย 20 ขอนแก่น', 'ชื่อผู้ส่ง': 'กนกวรรณ', 'ข้อความ': '20 กท.-ขก. เที่ยว 21.00 ชม.4 ผ้าเย็น', 'รอบชั่วโมง': 'ชม.4', 'กิจกรรม': 'ผ้าเย็น', 'ลิงก์รูปภาพ': 'https://drive.google.com' },
-        { 'วันเวลาที่ส่ง': '2026-11-28 02:01:00', 'เส้นทาง': '20 กท.-ขก.', 'เที่ยวเวลา': '21.00', 'ชื่อกลุ่ม (สายรถ)': 'สาย 20 ขอนแก่น', 'ชื่อผู้ส่ง': 'กนกวรรณ', 'ข้อความ': '20 กท.-ขก. เที่ยว 21.00 ชม.5 พูดคุยปลายทาง', 'รอบชั่วโมง': 'ชม.5', 'กิจกรรม': 'พูดคุย', 'ลิงก์รูปภาพ': '-' },
-
-        // สาย 22 เที่ยว 20:30 -> วิ่ง 6 ชม. (เป้าหมาย ชม.4, 5, 6) ส่ง 2/3 รอบ (ขาด ชม.6)
-        { 'วันเวลาที่ส่ง': '2026-11-28 00:32:00', 'เส้นทาง': '22 กท.-อบ.', 'เที่ยวเวลา': '20.30', 'ชื่อกลุ่ม (สายรถ)': 'สาย 22 อุบล', 'ชื่อผู้ส่ง': 'ศิริพร', 'ข้อความ': '22 เที่ยว 20.30 ชม.4 ผ้าเย็น', 'รอบชั่วโมง': 'ชม.4', 'กิจกรรม': 'ผ้าเย็น', 'ลิงก์รูปภาพ': '-' },
-        { 'วันเวลาที่ส่ง': '2026-11-28 01:35:00', 'เส้นทาง': '22 กท.-อบ.', 'เที่ยวเวลา': '20.30', 'ชื่อกลุ่ม (สายรถ)': 'สาย 22 อุบล', 'ชื่อผู้ส่ง': 'ศิริพร', 'ข้อความ': '22 เที่ยว 20.30 ชม.5 คุยกับ พขร.', 'รอบชั่วโมง': 'ชม.5', 'กิจกรรม': 'พูดคุย', 'ลิงก์รูปภาพ': '-' },
-
-        // สาย 34-2 เที่ยว 21:15 -> วิ่ง 7 ชม. (เป้าหมาย ชม.4, 5, 6, 7) ส่ง 3/4 รอบ
-        { 'วันเวลาที่ส่ง': '2026-11-28 01:18:00', 'เส้นทาง': '34-2', 'เที่ยวเวลา': '21.15', 'ชื่อกลุ่ม (สายรถ)': 'สาย 34-2', 'ชื่อผู้ส่ง': 'ปิยะนุช', 'ข้อความ': '34-2 เที่ยว 21.15 ชม.4 ผ้าเย็น', 'รอบชั่วโมง': 'ชม.4', 'กิจกรรม': 'ผ้าเย็น', 'ลิงก์รูปภาพ': 'https://drive.google.com' },
-        { 'วันเวลาที่ส่ง': '2026-11-28 02:16:00', 'เส้นทาง': '34-2', 'เที่ยวเวลา': '21.15', 'ชื่อกลุ่ม (สายรถ)': 'สาย 34-2', 'ชื่อผู้ส่ง': 'ปิยะนุช', 'ข้อความ': '34-2 เที่ยว 21.15 ชม.5 พูดคุย', 'รอบชั่วโมง': 'ชม.5', 'กิจกรรม': 'พูดคุย', 'ลิงก์รูปภาพ': '-' },
-        { 'วันเวลาที่ส่ง': '2026-11-28 04:15:00', 'เส้นทาง': '34-2', 'เที่ยวเวลา': '21.15', 'ชื่อกลุ่ม (สายรถ)': 'สาย 34-2', 'ชื่อผู้ส่ง': 'ปิยะนุช', 'ข้อความ': '34-2 เที่ยว 21.15 ชม.7 ปลายทาง', 'รอบชั่วโมง': 'ชม.7', 'กิจกรรม': 'ปลายทาง', 'ลิงก์รูปภาพ': '-' },
-
-        // สาย 32 เที่ยว 22:00 -> วิ่ง 5 ชม. (เป้าหมาย ชม.4, ชม.5) ส่ง 1/2 รอบ
-        { 'วันเวลาที่ส่ง': '2026-11-28 02:02:00', 'เส้นทาง': '32 กท.-บร.', 'เที่ยวเวลา': '22.00', 'ชื่อกลุ่ม (สายรถ)': 'สาย 32 บุรีรัมย์', 'ชื่อผู้ส่ง': 'ณัฐชา', 'ข้อความ': '32 เที่ยว 22.00 ชม.4 ผ้าเย็น', 'รอบชั่วโมง': 'ชม.4', 'กิจกรรม': 'ผ้าเย็น', 'ลิงก์รูปภาพ': '-' }
+        { 'วันเวลาที่ส่ง': '2026-11-28 00:04:00', 'เส้นทาง': '18 กท.-ชม.', 'เที่ยวเวลา': '20.00', 'ชื่อกลุ่ม (สายรถ)': 'สาย 18 เชียงใหม่', 'ชื่อผู้ส่ง': 'สุธารินี', 'ข้อความ': '18 กท.-ชม. เที่ยว 20.00 ชม.4 ผ้าเย็น', 'รอบชั่วโมง': 'ชม.4', 'กิจกรรม': 'ผ้าเย็น', 'ลิงก์รูปภาพ': 'https://drive.google.com' },
+        { 'วันเวลาที่ส่ง': '2026-11-28 01:02:00', 'เส้นทาง': '18 กท.-ชม.', 'เที่ยวเวลา': '20.00', 'ชื่อกลุ่ม (สายรถ)': 'สาย 18 เชียงใหม่', 'ชื่อผู้ส่ง': 'สุธารินี', 'ข้อความ': '18 กท.-ชม. เที่ยว 20.00 ชม.5 พูดคุย', 'รอบชั่วโมง': 'ชม.5', 'กิจกรรม': 'พูดคุย', 'ลิงก์รูปภาพ': '-' },
+        { 'วันเวลาที่ส่ง': '2026-11-28 01:05:00', 'เส้นทาง': '20 กท.-ขก.', 'เที่ยวเวลา': '21.00', 'ชื่อกลุ่ม (สายรถ)': 'สาย 20 ขอนแก่น', 'ชื่อผู้ส่ง': 'จีรภา', 'ข้อความ': '20 กท.-ขก. เที่ยว 21.00 ชม.4 ผ้าเย็น', 'รอบชั่วโมง': 'ชม.4', 'กิจกรรม': 'ผ้าเย็น', 'ลิงก์รูปภาพ': 'https://drive.google.com' },
+        { 'วันเวลาที่ส่ง': '2026-11-28 23:32:00', 'เส้นทาง': '99 กท.-นว.', 'เที่ยวเวลา': '19.30', 'ชื่อกลุ่ม (สายรถ)': 'สาย 99 นครสวรรค์', 'ชื่อผู้ส่ง': 'ทักษ์ดนัย', 'ข้อความ': '99 เที่ยว 19.30 ชม.4 ผ้าเย็น', 'รอบชั่วโมง': 'ชม.4', 'กิจกรรม': 'ผ้าเย็น', 'ลิงก์รูปภาพ': '-' }
       ];
 
       ingestScheduleRows(demoSchedule, 'ตัวอย่าง_2026-11-28_queue-time-All.xls');
       ingestLogRows(demoLogs, 'ตัวอย่าง_LINE_Bot_Log.xlsx');
-      showToast('โหลดข้อมูลตัวอย่างเรียบร้อย! ลองอัปโหลดไฟล์จริงของคุณในกล่องด้านบนได้ทันที', 'success');
+      showToast('โหลดข้อมูลตัวอย่างเรียบร้อย (รวมสายเพิ่มเติม สาย 99 ที่มี พขร. เดี่ยวด้วย)', 'success');
     }
   </script>
 </body>
