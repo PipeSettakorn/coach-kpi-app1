@@ -1,666 +1,399 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบบันทึกและติดตามสถิติ KPI พนักงานต้อนรับ (โค้ช) สะสมรายวัน/รายเดือน</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS (xlsx) -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <!-- Chart.js -->
+  <!-- SheetJS (xlsx 0.18.5) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Chart.js (4.4.1) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Google Fonts: Prompt & Sarabun -->
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Noto Sans Thai Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'Noto Sans Thai', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
     }
-    h1, h2, h3, h4, .font-heading {
-      font-family: 'Prompt', sans-serif;
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
     }
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 8px;
+      height: 8px;
     }
     ::-webkit-scrollbar-track {
       background: #f1f5f9;
-      border-radius: 8px;
     }
     ::-webkit-scrollbar-thumb {
       background: #cbd5e1;
-      border-radius: 8px;
+      border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Top Corporate Header -->
-  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-sky-900 text-white shadow-lg sticky top-0 z-30 border-b-4 border-sky-400">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="bg-sky-400 text-blue-950 p-2.5 rounded-xl shadow-md shrink-0">
-          <i data-lucide="trending-up" class="w-6 h-6 stroke-[2.5]"></i>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-xl font-bold tracking-tight flex flex-wrap items-center gap-2">
-            <span>ระบบบันทึกและติดตามสถิติ KPI พนักงานต้อนรับ (โค้ช) สะสม</span>
-            <span class="text-[11px] font-semibold bg-sky-400/20 text-sky-200 border border-sky-300/40 px-2.5 py-0.5 rounded-full">
-              สถาบันพัฒนาบุคลากรการขนส่ง
-            </span>
-          </h1>
-          <p class="text-xs text-blue-200">รวบรวมผลปฏิบัติงานการดูแล พขร. เที่ยวเดี่ยวข้ามวัน/รายเดือน เพื่อประเมินผล KPI รายบุคคล</p>
-        </div>
+  <!-- 1. Top Sticky Navigation Switcher Bar -->
+  <nav aria-label="สลับหน้าแอป" class="bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs text-slate-300">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>บริษัท นครชัยแอร์ จำกัด • ชุดเครื่องมือวัดผล KPI พขร. เที่ยวเดี่ยว</span>
       </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="kpi.html" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow hover:bg-emerald-500 transition">
+          1. สถิติสะสมโค้ช (kpi.html)
+        </a>
+        <a href="Compare.html" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          2. เทียบตารางเดินรถ (Compare.html) →
+        </a>
+      </div>
+    </div>
+  </nav>
 
-      <!-- Backup / Restore / Sample Actions -->
-      <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
-        <button id="btnLoadSample" type="button" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-blue-950 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow transition cursor-pointer">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>โหลดข้อมูลตัวอย่าง 2026-11-28</span>
+  <!-- 2. Header Banner -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-lg">KPI</span>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ระบบบันทึกและติดตามสถิติ KPI พนักงานต้อนรับ (โค้ช) สะสมรายวัน/รายเดือน</h1>
+          <span class="text-xs bg-blue-500/25 border border-blue-400/40 text-blue-200 px-2.5 py-0.5 rounded-full">รองรับทุกสายตาม Compare.html</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+          นำเข้าไฟล์ <code class="bg-slate-800/80 px-1.5 py-0.5 rounded text-emerald-300">KPI_ดูแล_พขร_เที่ยวเดี่ยว_YYYY-MM-DD.xlsx</code> ต่อเนื่องรายวัน เพื่อเก็บสถิติสะสมทุกสายที่มีเที่ยว พขร. เดี่ยวและประเมินผลรายบุคคล
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnLoadSample" type="button" class="px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs sm:text-sm shadow transition cursor-pointer">
+          ✦ โหลดข้อมูลตัวอย่าง 2026-11-28
         </button>
-
-        <button id="btnBackupJson" type="button" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition cursor-pointer" title="ดาวน์โหลดไฟล์สำรองข้อมูลสะสมทั้งหมด">
-          <i data-lucide="database-backup" class="w-4 h-4 text-sky-300"></i>
-          <span>สำรองฐานข้อมูล (.json)</span>
+        <button id="btnBackupJson" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-medium text-xs sm:text-sm transition cursor-pointer">
+          สำรองฐานข้อมูล (.json)
         </button>
-
-        <label for="fileRestoreJson" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition cursor-pointer" title="นำเข้าไฟล์สำรองฐานข้อมูล .json">
-          <i data-lucide="folder-up" class="w-4 h-4 text-emerald-300"></i>
-          <span>กู้คืนฐานข้อมูล (.json)</span>
-          <input id="fileRestoreJson" type="file" accept=".json" class="hidden" />
+        <label for="restoreJsonInput" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-medium text-xs sm:text-sm transition cursor-pointer">
+          กู้คืนฐานข้อมูล (.json)
         </label>
+        <input id="restoreJsonInput" type="file" accept=".json,application/json" class="hidden" />
       </div>
     </div>
   </header>
 
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toastWrapper" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 hidden">
+    <div id="toastBanner" role="alert" class="rounded-xl p-3.5 shadow-sm border flex items-center justify-between gap-3 text-xs sm:text-sm font-semibold">
+      <span id="toastMessage"></span>
+      <button type="button" id="btnCloseToast" class="text-slate-500 hover:text-slate-800 px-2 py-0.5 rounded cursor-pointer">&times;</button>
+    </div>
+  </div>
+
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
 
-    <!-- Toast Notification Banner (No alert() used) -->
-    <div id="toastBanner" class="hidden rounded-xl p-4 shadow-sm border flex items-center justify-between transition-all">
-      <div class="flex items-center gap-3">
-        <i id="toastIcon" data-lucide="info" class="w-5 h-5 shrink-0"></i>
-        <p id="toastMessage" class="text-sm font-semibold"></p>
-      </div>
-      <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-    </div>
-
-    <!-- Import Daily Excel Panel -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-start gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-800 border border-blue-100 flex items-center justify-center shrink-0">
-            <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-blue-950">นำเข้าไฟล์รายงานประจำวัน (Export จากระบบตรวจเที่ยวเดี่ยว)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              รองรับไฟล์ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">KPI_ดูแล_พขร_เที่ยวเดี่ยว_YYYY-MM-DD.xlsx</code> ที่มีชีต <strong>'เปรียบเทียบรายเที่ยว'</strong> และ/หรือ <strong>'สรุปรายโค้ช'</strong>
-            </p>
-          </div>
+    <!-- 3. Import Daily File Box -->
+    <section class="card p-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800">1. นำเข้าไฟล์รายงานประจำวัน (Export จากหน้า Compare.html)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            รองรับไฟล์ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">KPI_ดูแล_พขร_เที่ยวเดี่ยว_YYYY-MM-DD.xlsx</code> ที่มีชีต <strong>เปรียบเทียบรายเที่ยว</strong>, <strong>สรุปรายสายรถ</strong> และ/หรือ <strong>สรุปรายโค้ช</strong> — ดึงสายรถทั้งหมดที่มีในไฟล์อัตโนมัติไม่จำกัดแค่ 11 สายเดิม
+          </p>
         </div>
+        <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-medium" id="storageStatusBadge">
+          สถานะฐานข้อมูล: กำลังโหลด...
+        </div>
+      </div>
 
-        <div id="dropZoneExcel" class="flex flex-wrap items-center gap-3 bg-slate-50 border-2 border-dashed border-blue-300 hover:border-blue-600 rounded-2xl px-4 py-3 transition">
-          <label for="fileImportExcel" class="bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer flex items-center gap-2">
-            <i data-lucide="upload-cloud" class="w-4 h-4 text-sky-300"></i>
-            <span>เลือกไฟล์ Excel (.xlsx / .xls)</span>
-            <input id="fileImportExcel" type="file" accept=".xlsx,.xls" class="hidden" />
+      <div id="dropZone" class="border-2 border-dashed border-blue-300 hover:border-blue-500 bg-blue-50/40 rounded-xl p-5 text-center transition">
+        <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <label for="excelFileInput" class="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm cursor-pointer transition">
+            เลือกไฟล์ Excel (.xlsx / .xls)
           </label>
-          <span class="text-xs text-slate-500 hidden sm:inline">หรือลากไฟล์มาวางในกรอบนี้</span>
+          <span class="text-xs sm:text-sm text-slate-600">หรือลากไฟล์มาวางในกรอบนี้</span>
         </div>
+        <p class="text-xs text-slate-400 mt-2">ระบบจะตรวจจับวันที่จากชื่อไฟล์ให้อัตโนมัติ และรวมทุกสายรถที่พบในไฟล์เข้าสู่สถิติสะสมทันที</p>
       </div>
 
-      <!-- Staging Preview & Date Confirmation Bar (Shown after selecting an Excel file) -->
-      <div id="importStagingBox" class="hidden mt-4 pt-4 border-t border-slate-200 bg-blue-50/60 rounded-xl p-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold bg-blue-900 text-white px-2.5 py-0.5 rounded-md">พร้อมบันทึกเข้าฐานข้อมูลสะสม</span>
-              <span id="stagingFileName" class="text-sm font-bold text-blue-950">-</span>
-            </div>
-            <p id="stagingSummaryText" class="text-xs text-slate-600">อ่านข้อมูลได้ 0 เที่ยว | โค้ช 0 คน</p>
+      <!-- Pending Import Confirmation Bar -->
+      <div id="pendingImportBox" class="hidden mt-4 p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 text-xs font-bold rounded bg-indigo-600 text-white">พร้อมบันทึกเข้าฐานข้อมูลสะสม</span>
+            <span id="pendingFileName" class="font-semibold text-sm text-slate-900"></span>
           </div>
-
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-blue-200">
-              <label for="stagingDateInput" class="text-xs font-bold text-slate-700 whitespace-nowrap">วันที่ของข้อมูล:</label>
-              <input id="stagingDateInput" type="date" class="text-sm font-bold text-blue-950 focus:outline-none" />
-            </div>
-
-            <button id="btnConfirmImport" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow transition cursor-pointer flex items-center gap-1.5">
-              <i data-lucide="save" class="w-4 h-4"></i>
-              <span>บันทึกเข้าฐานข้อมูลสะสม</span>
-            </button>
-
-            <button id="btnCancelImport" type="button" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
-              ยกเลิก
-            </button>
-          </div>
+          <p id="pendingSummaryText" class="text-xs sm:text-sm text-slate-600"></p>
         </div>
-      </div>
-    </section>
-
-    <!-- Duplicate Date Confirmation Modal -->
-    <div id="duplicateModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-        <div class="flex items-center gap-3 text-amber-600">
-          <div class="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
-            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-900">พบข้อมูลของวันที่นี้ในระบบแล้ว</h3>
-            <p id="dupModalDateLabel" class="text-xs font-semibold text-amber-700">วันที่ -</p>
-          </div>
-        </div>
-        <p class="text-sm text-slate-600 leading-relaxed">
-          ฐานข้อมูลสะสมมีข้อมูลของวันที่ดังกล่าวอยู่แล้ว เพื่อป้องกันการนับสถิติซ้ำซ้อน คุณต้องการดำเนินการอย่างไร?
-        </p>
-        <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2">
-          <button id="btnDupSkip" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
-            ข้าม (ไม่บันทึก)
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+            <span>วันที่ของข้อมูล:</span>
+            <input id="pendingDateInput" type="date" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white font-semibold text-slate-900" />
+          </label>
+          <button id="btnConfirmImport" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow cursor-pointer transition">
+            บันทึกเข้าฐานข้อมูลสะสม
           </button>
-          <button id="btnDupOverwrite" type="button" class="px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow cursor-pointer">
-            เขียนทับข้อมูลวันที่เดิม
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Custom Delete Confirmation Modal -->
-    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-        <div class="flex items-center gap-3 text-rose-600">
-          <div class="w-11 h-11 rounded-xl bg-rose-100 flex items-center justify-center shrink-0">
-            <i data-lucide="trash-2" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-900">ยืนยันการลบข้อมูลประจำวัน</h3>
-            <p id="delModalDateLabel" class="text-xs font-semibold text-rose-700">วันที่ -</p>
-          </div>
-        </div>
-        <p class="text-sm text-slate-600">
-          ข้อมูลเที่ยวรถและสถิติของโค้ชในวันที่เลือกจะถูกลบออกจากฐานข้อมูลสะสม คุณต้องการยืนยันหรือไม่?
-        </p>
-        <div class="flex justify-end gap-2 pt-2">
-          <button id="btnDelCancel" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
+          <button id="btnCancelImport" type="button" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm cursor-pointer transition">
             ยกเลิก
           </button>
-          <button id="btnDelConfirm" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow cursor-pointer">
-            ลบข้อมูลวันที่นี้
-          </button>
         </div>
-      </div>
-    </div>
-
-    <!-- Empty State Banner (Shown when database is empty) -->
-    <section id="emptyStateSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-10 text-center space-y-4">
-      <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-800 mx-auto flex items-center justify-center">
-        <i data-lucide="folder-search" class="w-8 h-8"></i>
-      </div>
-      <div class="max-w-lg mx-auto space-y-1.5">
-        <h3 class="text-lg font-bold text-blue-950">ยังไม่มีข้อมูลสถิติสะสมในฐานข้อมูล</h3>
-        <p class="text-sm text-slate-500">
-          เริ่มต้นใช้งานได้ทันทีโดยกดปุ่ม <strong>"เลือกไฟล์ Excel (.xlsx / .xls)"</strong> ด้านบนเพื่อนำเข้าไฟล์รายวัน หรือกดปุ่ม <strong>"โหลดข้อมูลตัวอย่าง 2026-11-28"</strong> เพื่อทดสอบดูรายงาน
-        </p>
       </div>
     </section>
 
-    <!-- Main Analytical Dashboard (Shown when database has >= 1 day) -->
-    <div id="dashboardContent" class="hidden space-y-6">
-
-      <!-- Time Period & Route Filter Bar -->
-      <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-          <!-- Period Preset -->
-          <div class="lg:col-span-3">
-            <label for="filterPeriod" class="block text-xs font-bold text-slate-600 mb-1">ช่วงเวลาสถิติสะสม</label>
-            <select id="filterPeriod" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 font-semibold focus:border-blue-600 focus:bg-white focus:outline-none">
-              <option value="ALL">ทั้งหมดในฐานข้อมูล (All Time)</option>
-              <option value="THIS_MONTH">เฉพาะเดือนล่าสุดในระบบ</option>
-              <option value="LAST_7_DAYS">7 วันล่าสุด</option>
-              <option value="CUSTOM">กำหนดช่วงวันที่เอง (Start - End)</option>
-            </select>
-          </div>
-
-          <!-- Custom Start/End Dates -->
-          <div id="customDateRangeBox" class="hidden lg:col-span-4 grid grid-cols-2 gap-2">
-            <div>
-              <label for="filterStartDate" class="block text-xs font-bold text-slate-600 mb-1">ตั้งแต่วันที่</label>
-              <input id="filterStartDate" type="date" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs sm:text-sm text-slate-800 focus:border-blue-600 focus:outline-none" />
-            </div>
-            <div>
-              <label for="filterEndDate" class="block text-xs font-bold text-slate-600 mb-1">ถึงวันที่</label>
-              <input id="filterEndDate" type="date" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs sm:text-sm text-slate-800 focus:border-blue-600 focus:outline-none" />
-            </div>
-          </div>
-
-          <!-- Route Filter -->
-          <div class="lg:col-span-3">
-            <label for="filterRoute" class="block text-xs font-bold text-slate-600 mb-1">สายรถหลัก</label>
-            <select id="filterRoute" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 font-semibold focus:border-blue-600 focus:bg-white focus:outline-none">
-              <option value="ALL">ทุกสายรถหลัก (11 สาย)</option>
-              <option value="18">สาย 18 (กท.-เชียงใหม่)</option>
-              <option value="20">สาย 20 (กท.-ขอนแก่น)</option>
-              <option value="22">สาย 22 (กท.-อุบลราชธานี)</option>
-              <option value="23">สาย 23 (กท.-เลย/เชียงคาน)</option>
-              <option value="31">สาย 31 (กท.-สุรินทร์)</option>
-              <option value="32">สาย 32 (กท.-บุรีรัมย์)</option>
-              <option value="34-2">สาย 34-2 (กท.-กันทรลักษ์)</option>
-              <option value="926">สาย 926 (กท.-ศรีสะเกษ)</option>
-              <option value="929-2">สาย 929-2 (กท.-มุกดาหาร)</option>
-              <option value="945">สาย 945 (กท.-หนองคาย)</option>
-              <option value="98">สาย 98 (กท.-อุบลราชธานี)</option>
-            </select>
-          </div>
-
-          <!-- Export Monthly Summary Excel -->
-          <div class="lg:col-span-2 lg:ml-auto w-full">
-            <button id="btnExportCumulative" type="button" class="w-full flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 shadow-sm transition cursor-pointer">
-              <i data-lucide="file-down" class="w-4 h-4"></i>
-              <span>Export สถิติ (.xlsx)</span>
-            </button>
-          </div>
+    <!-- 4. Saved Dates Manager (IndexedDB) -->
+    <section class="card p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">2. รายการวันที่ที่บันทึกในฐานข้อมูลสะสม</h2>
+          <p class="text-xs text-slate-500">กดปุ่มวันที่เพื่อกรองดูสถิติเฉพาะวันนั้น หรือเลือก "ทุกวันที่บันทึก" เพื่อดูยอดสะสมทั้งหมด</p>
         </div>
-      </section>
+        <button id="btnClearAllData" type="button" class="self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 border border-rose-200 cursor-pointer transition">
+          ล้างข้อมูลทั้งหมด
+        </button>
+      </div>
+      <div id="savedDatesList" class="flex flex-wrap gap-2">
+        <span class="text-xs text-slate-400">ยังไม่มีข้อมูลที่บันทึกไว้</span>
+      </div>
+    </section>
 
-      <!-- 5 KPI Overview Cards -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <!-- Card 1: Stored Days -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-semibold text-slate-500">วันที่เก็บข้อมูลแล้ว</p>
-            <h3 id="kpiDaysCount" class="text-2xl sm:text-3xl font-bold text-blue-950 mt-1">0</h3>
-            <p id="kpiDateSpanText" class="text-[11px] text-slate-500 mt-1">-</p>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-800 flex items-center justify-center shrink-0">
-            <i data-lucide="calendar-days" class="w-5 h-5"></i>
-          </div>
+    <!-- 5. Filter & Export Controls -->
+    <section class="card p-4 sm:p-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div>
+          <label for="filterDateSelect" class="block text-xs font-semibold text-slate-600 mb-1">ช่วงวันที่</label>
+          <select id="filterDateSelect" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="ALL">ทุกวันที่บันทึก (สะสมทั้งหมด)</option>
+          </select>
         </div>
-
-        <!-- Card 2: Total Coaches -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-semibold text-slate-500">จำนวนโค้ชทั้งหมด</p>
-            <h3 id="kpiCoachCount" class="text-2xl sm:text-3xl font-bold text-blue-950 mt-1">0</h3>
-            <p class="text-[11px] text-slate-500 mt-1">พนักงานต้อนรับที่ปฏิบัติงาน</p>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
-            <i data-lucide="users" class="w-5 h-5"></i>
-          </div>
+        <div>
+          <label for="filterRouteSelect" class="block text-xs font-semibold text-slate-600 mb-1">สายรถ (ทุกสายที่พบในข้อมูล)</label>
+          <select id="filterRouteSelect" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="ALL">ทุกสายรถ (ทั้งหมด)</option>
+          </select>
         </div>
-
-        <!-- Card 3: Cumulative Single-Driver Trips -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-semibold text-slate-500">เที่ยวเดี่ยวสะสม</p>
-            <h3 id="kpiTripsCount" class="text-2xl sm:text-3xl font-bold text-blue-950 mt-1">0</h3>
-            <p class="text-[11px] text-slate-500 mt-1">เที่ยวรถ พขร. คนเดียว</p>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
-            <i data-lucide="bus" class="w-5 h-5"></i>
-          </div>
+        <div>
+          <label for="filterPerfSelect" class="block text-xs font-semibold text-slate-600 mb-1">ระดับความสำเร็จ KPI</label>
+          <select id="filterPerfSelect" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="ALL">ทุกระดับ</option>
+            <option value="HIGH">ดีเยี่ยม (≥ 80%)</option>
+            <option value="MID">ปานกลาง (50% - 79%)</option>
+            <option value="LOW">ต้องปรับปรุง (&lt; 50%)</option>
+          </select>
         </div>
-
-        <!-- Card 4: Target vs Completed Checkpoints -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-semibold text-slate-500">ส่งจริง / เป้าหมายสะสม</p>
-            <div class="flex items-baseline gap-1.5 mt-1">
-              <span id="kpiDoneTotal" class="text-2xl font-bold text-emerald-600">0</span>
-              <span class="text-slate-300">/</span>
-              <span id="kpiTargetTotal" class="text-lg font-bold text-slate-700">0</span>
-            </div>
-            <p id="kpiMissingTotalText" class="text-[11px] text-rose-600 font-semibold mt-1">ขาดส่งสะสม 0 รอบ</p>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-          </div>
+        <div>
+          <label for="searchCoachInput" class="block text-xs font-semibold text-slate-600 mb-1">ค้นหารหัส / ชื่อโค้ช / สายรถ</label>
+          <input id="searchCoachInput" type="text" placeholder="พิมพ์รหัส, ชื่อโค้ช หรือเลขสาย..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" />
         </div>
-
-        <!-- Card 5: Overall Cumulative % -->
-        <div class="bg-gradient-to-br from-blue-950 to-blue-900 text-white rounded-2xl p-4 shadow-md flex flex-col justify-between">
-          <div class="flex items-start justify-between">
-            <div>
-              <p class="text-xs font-medium text-blue-200">% ความสำเร็จเฉลี่ยรวม</p>
-              <h3 id="kpiAvgCompliance" class="text-3xl font-bold text-sky-300 mt-1">0%</h3>
-            </div>
-            <div class="w-10 h-10 rounded-xl bg-white/10 text-sky-300 flex items-center justify-center shrink-0">
-              <i data-lucide="award" class="w-5 h-5"></i>
-            </div>
-          </div>
-          <div class="mt-2">
-            <div class="w-full bg-blue-950/80 rounded-full h-2 overflow-hidden">
-              <div id="kpiAvgBar" class="bg-sky-400 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
-            <p id="kpiAvgStatusLabel" class="text-[11px] text-blue-200 mt-1">เกณฑ์มาตรฐาน &ge; 80%</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Main Tabs Container -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <!-- Tab Navigation -->
-        <div class="border-b border-slate-200 bg-slate-50/90 px-4 pt-3 flex flex-wrap gap-2">
-          <button type="button" data-tab="tabLeaderboard" class="tab-btn active-tab px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-blue-950 -mb-px flex items-center gap-2 cursor-pointer">
-            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
-            <span>1. ตารางจัดอันดับและสถิติสะสมรายโค้ช</span>
-          </button>
-
-          <button type="button" data-tab="tabAnalytics" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-500 hover:text-slate-800 flex items-center gap-2 cursor-pointer">
-            <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-600"></i>
-            <span>2. วิเคราะห์จุดอ่อนรายชั่วโมงและรายสาย</span>
-          </button>
-
-          <button type="button" data-tab="tabHistory" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-500 hover:text-slate-800 flex items-center gap-2 cursor-pointer">
-            <i data-lucide="history" class="w-4 h-4 text-emerald-600"></i>
-            <span>3. จัดการประวัติไฟล์ที่นำเข้ารายวัน</span>
+        <div class="flex gap-2">
+          <button id="btnExportSummaryXlsx" type="button" class="w-full px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm cursor-pointer transition">
+            Export สถิติ (.xlsx)
           </button>
         </div>
+      </div>
+    </section>
 
-        <!-- =============================================================== -->
-        <!-- TAB 1: COACH LEADERBOARD & CUMULATIVE STATS                     -->
-        <!-- =============================================================== -->
-        <div id="tabLeaderboard" class="tab-content">
-          <!-- Sub-toolbar: Search & Evaluation Filter -->
-          <div class="p-4 bg-slate-50/50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="relative flex-1 max-w-md">
-              <input id="searchCoachInput" type="text" placeholder="ค้นหารหัสโค้ช (เช่น 2-11372), ชื่อ-นามสกุล, เบอร์โทร..." class="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm text-slate-800 focus:border-blue-600 focus:outline-none" />
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-            </div>
+    <!-- 6. Five KPI Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="card p-4 border-l-4 border-l-blue-600">
+        <div class="text-xs text-slate-500 font-medium">จำนวนวันที่บันทึก</div>
+        <div id="kpiDaysCount" class="text-2xl font-bold text-slate-900 mt-1">0 วัน</div>
+        <div id="kpiDaysRange" class="text-[11px] text-slate-400 mt-1">-</div>
+      </div>
+      <div class="card p-4 border-l-4 border-l-indigo-600">
+        <div class="text-xs text-slate-500 font-medium">จำนวนสายรถที่พบ</div>
+        <div id="kpiRoutesCount" class="text-2xl font-bold text-indigo-700 mt-1">0 สาย</div>
+        <div id="kpiRoutesSub" class="text-[11px] text-slate-400 mt-1 truncate">ดึงอัตโนมัติจากข้อมูล</div>
+      </div>
+      <div class="card p-4 border-l-4 border-l-slate-700">
+        <div class="text-xs text-slate-500 font-medium">จำนวนโค้ชในระบบ</div>
+        <div id="kpiCoachesCount" class="text-2xl font-bold text-slate-900 mt-1">0 คน</div>
+        <div id="kpiTripsTotal" class="text-[11px] text-slate-400 mt-1">รวม 0 เที่ยวเดี่ยว</div>
+      </div>
+      <div class="card p-4 border-l-4 border-l-amber-500">
+        <div class="text-xs text-slate-500 font-medium">รอบเป้าหมาย / ทำได้</div>
+        <div id="kpiRoundsRatio" class="text-2xl font-bold text-slate-900 mt-1">0 / 0</div>
+        <div class="text-[11px] text-slate-400 mt-1">รอบรายงาน ชม.4 - ปลายทาง</div>
+      </div>
+      <div class="card p-4 border-l-4 border-l-emerald-600 col-span-2 lg:col-span-1">
+        <div class="text-xs text-slate-500 font-medium">% ความสำเร็จเฉลี่ย</div>
+        <div id="kpiAvgRate" class="text-2xl font-bold text-emerald-600 mt-1">0.0%</div>
+        <div id="kpiLowPerfCount" class="text-[11px] text-rose-500 font-medium mt-1">ต้องปรับปรุง (&lt;50%): 0 คน</div>
+      </div>
+    </section>
 
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="filterEvalStatus" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none">
-                <option value="ALL">สถานะประเมิน: ทั้งหมด</option>
-                <option value="EXCELLENT">ดีเยี่ยม (100%)</option>
-                <option value="PASS">ผ่านเกณฑ์ (80% - 99%)</option>
-                <option value="WATCH">ต้องติดตาม (50% - 79%)</option>
-                <option value="COACHING">ต้องโค้ชชิ่งเร่งด่วน (&lt; 50%)</option>
-              </select>
-
-              <select id="sortCoachBy" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none">
-                <option value="PCT_DESC">เรียงตาม: % ความสำเร็จ (สูง → ต่ำ)</option>
-                <option value="PCT_ASC">เรียงตาม: % ความสำเร็จ (ต่ำ → สูง)</option>
-                <option value="MISSING_DESC">เรียงตาม: ขาดส่งสะสม (มาก → น้อย)</option>
-                <option value="TRIPS_DESC">เรียงตาม: จำนวนเที่ยวสะสม (มาก → น้อย)</option>
-                <option value="CODE_ASC">เรียงตาม: รหัสพนักงาน (ก → ฮ)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="px-4 py-2 bg-blue-50/60 border-b border-slate-200 text-xs text-blue-900 flex items-center gap-1.5">
-            <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-blue-700 shrink-0"></i>
-            <span>คลิกที่ <strong>ชื่อ-นามสกุลของโค้ช</strong> ในตารางเพื่อเปิดดูประวัติการวิ่งรายวัน รายเที่ยว และสถานะส่งงานรายชั่วโมง (ชม.4 - ชม.8)</span>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[1080px]">
-              <thead>
-                <tr class="bg-blue-950 text-white text-xs">
-                  <th class="py-3.5 px-3 text-center font-semibold w-14">อันดับ</th>
-                  <th class="py-3.5 px-3 font-semibold">รหัสโค้ช</th>
-                  <th class="py-3.5 px-3 font-semibold">ชื่อ-นามสกุล</th>
-                  <th class="py-3.5 px-3 font-semibold">สายรถที่วิ่งประจำ</th>
-                  <th class="py-3.5 px-3 text-center font-semibold">วันที่ปฏิบัติงาน</th>
-                  <th class="py-3.5 px-3 text-center font-semibold">เที่ยวเดี่ยวสะสม</th>
-                  <th class="py-3.5 px-3 text-center font-semibold">เป้าหมาย (รอบ)</th>
-                  <th class="py-3.5 px-3 text-center font-semibold">ส่งจริง (รอบ)</th>
-                  <th class="py-3.5 px-3 text-center font-semibold">ขาดส่ง (รอบ)</th>
-                  <th class="py-3.5 px-3 font-semibold w-48">% ความสำเร็จสะสม</th>
-                  <th class="py-3.5 px-3 text-center font-semibold">สถานะประเมิน</th>
-                </tr>
-              </thead>
-              <tbody id="coachLeaderboardBody" class="divide-y divide-slate-200 text-sm">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
+    <!-- 7. Two Chart.js Bar Charts -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card p-5">
+        <h3 class="text-sm sm:text-base font-bold text-slate-800 mb-1">อัตราการส่งรายงานสำเร็จแยกตามชั่วโมง (ชม.4 - ชม.12)</h3>
+        <p class="text-xs text-slate-500 mb-4">เปรียบเทียบจำนวนรอบที่ส่งสำเร็จ เทียบกับรอบเป้าหมายในแต่ละชั่วโมง</p>
+        <div class="h-64">
+          <canvas id="hourlyChartCanvas"></canvas>
         </div>
-
-        <!-- =============================================================== -->
-        <!-- TAB 2: HOURLY & ROUTE WEAKNESS ANALYTICS (CHART.JS)             -->
-        <!-- =============================================================== -->
-        <div id="tabAnalytics" class="tab-content hidden p-6 space-y-6">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Chart 1: Hourly Compliance Rate -->
-            <div class="bg-slate-50/70 rounded-2xl p-5 border border-slate-200 flex flex-col">
-              <div class="mb-4">
-                <h3 class="text-base font-bold text-blue-950 flex items-center gap-2">
-                  <i data-lucide="clock" class="w-5 h-5 text-blue-700"></i>
-                  <span>อัตราการส่งรายงานสำเร็จแยกตามรอบชั่วโมง (ชม.4 - ชม.8)</span>
-                </h3>
-                <p class="text-xs text-slate-500 mt-0.5">วิเคราะห์ว่ารอบชั่วโมงใดพนักงานต้อนรับมักลืมส่งรายงานมากที่สุด</p>
-              </div>
-              <div class="relative h-72 w-full">
-                <canvas id="hourlyChartCanvas"></canvas>
-              </div>
-              <div id="hourlyStatsTableMini" class="mt-4 pt-3 border-t border-slate-200 grid grid-cols-5 gap-2 text-center text-xs">
-                <!-- Populated by JS -->
-              </div>
-            </div>
-
-            <!-- Chart 2: Route Compliance Rate -->
-            <div class="bg-slate-50/70 rounded-2xl p-5 border border-slate-200 flex flex-col">
-              <div class="mb-4">
-                <h3 class="text-base font-bold text-blue-950 flex items-center gap-2">
-                  <i data-lucide="route" class="w-5 h-5 text-sky-700"></i>
-                  <span>% ความสำเร็จสะสมแยกตามสายรถหลัก (11 สาย)</span>
-                </h3>
-                <p class="text-xs text-slate-500 mt-0.5">เปรียบเทียบมาตรฐานการดูแล พขร. เที่ยวเดี่ยวในแต่ละเส้นทาง</p>
-              </div>
-              <div class="relative h-72 w-full">
-                <canvas id="routeChartCanvas"></canvas>
-              </div>
-              <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-                <span>เกณฑ์สี: <strong class="text-emerald-600">เขียว &ge; 80%</strong> | <strong class="text-amber-600">เหลือง 50-79%</strong> | <strong class="text-rose-600">แดง &lt; 50%</strong></span>
-                <span id="routeChartNote">อัปเดตตามตัวกรอง</span>
-              </div>
-            </div>
-          </div>
+      </div>
+      <div class="card p-5">
+        <h3 class="text-sm sm:text-base font-bold text-slate-800 mb-1">% ความสำเร็จแยกตามสายรถ (ทุกสายที่มีในข้อมูล)</h3>
+        <p class="text-xs text-slate-500 mb-4">แสดงสัดส่วน % ความสำเร็จสะสมของทุกสายรถที่ถูกนำเข้า</p>
+        <div class="h-64">
+          <canvas id="routeChartCanvas"></canvas>
         </div>
+      </div>
+    </section>
 
-        <!-- =============================================================== -->
-        <!-- TAB 3: DAILY IMPORT HISTORY                                     -->
-        <!-- =============================================================== -->
-        <div id="tabHistory" class="tab-content hidden p-5">
-          <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-bold text-blue-950">ประวัติชุดข้อมูลรายวันที่บันทึกในฐานข้อมูลสะสม</h3>
-              <p class="text-xs text-slate-500">ข้อมูลถูกบันทึกอัตโนมัติในเบราว์เซอร์ (localStorage) สามารถลบเฉพาะวันที่ต้องการแก้ไขได้</p>
-            </div>
-            <span id="historyTotalDaysBadge" class="text-xs font-bold bg-blue-100 text-blue-900 px-3 py-1.5 rounded-xl self-start sm:self-auto">
-              รวม 0 วัน
-            </span>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[750px]">
-              <thead>
-                <tr class="border-b-2 border-slate-200 text-xs font-bold text-slate-600 uppercase bg-slate-50">
-                  <th class="py-3 px-4">วันที่ของข้อมูล</th>
-                  <th class="py-3 px-4">ชื่อไฟล์ที่นำเข้า</th>
-                  <th class="py-3 px-4 text-center">จำนวนโค้ช</th>
-                  <th class="py-3 px-4 text-center">จำนวนเที่ยวเดี่ยว</th>
-                  <th class="py-3 px-4 text-center">ส่งแล้ว / เป้าหมาย</th>
-                  <th class="py-3 px-4 text-center">% ความสำเร็จวันนั้น</th>
-                  <th class="py-3 px-4 text-right">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody id="importHistoryBody" class="divide-y divide-slate-100 text-sm">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
+    <!-- 8A. Cumulative Coach KPI Ranking Table -->
+    <section class="card p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">3. ตารางสถิติ KPI สะสมรายพนักงานต้อนรับ (โค้ช)</h3>
+          <p class="text-xs text-slate-500">คลิกที่ชื่อโค้ชหรือปุ่ม "ดูประวัติ" เพื่อเปิดรายละเอียดการปฏิบัติงานรายวัน รายสาย และรายชั่วโมง</p>
         </div>
-      </section>
+        <span id="tableCountBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700 self-start sm:self-auto">
+          แสดง 0 คน
+        </span>
+      </div>
 
-    </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th class="py-3 px-3 font-semibold">อันดับ</th>
+              <th class="py-3 px-3 font-semibold">รหัส</th>
+              <th class="py-3 px-3 font-semibold">ชื่อ-นามสกุล โค้ช</th>
+              <th class="py-3 px-3 font-semibold">เบอร์โทร</th>
+              <th class="py-3 px-3 font-semibold">สายรถที่วิ่ง</th>
+              <th class="py-3 px-3 font-semibold text-center">วันที่วิ่ง</th>
+              <th class="py-3 px-3 font-semibold text-center">เที่ยวเดี่ยว</th>
+              <th class="py-3 px-3 font-semibold text-center">ทำได้ / เป้าหมาย</th>
+              <th class="py-3 px-3 font-semibold w-44">% ความสำเร็จ</th>
+              <th class="py-3 px-3 font-semibold text-center">รายละเอียด</th>
+            </tr>
+          </thead>
+          <tbody id="coachTableBody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="10" class="py-10 text-center text-slate-400">
+                ยังไม่มีข้อมูลสถิติ — กรุณากด "โหลดข้อมูลตัวอย่าง 2026-11-28" หรือนำเข้าไฟล์ Excel รายวัน
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8B. Dynamic Route Cumulative Breakdown Table -->
+    <section class="card p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">4. ตารางสรุปสถิติสะสมแยกตามสายรถ (ดึงทุกสายตามข้อมูลจริง)</h3>
+          <p class="text-xs text-slate-500">รวมทุกสายรถที่มีเที่ยว พขร. เดี่ยวในไฟล์ที่นำเข้า ไม่จำกัดเฉพาะ 11 สายเดิม</p>
+        </div>
+        <span id="routeTableBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 self-start sm:self-auto">
+          0 สายรถ
+        </span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th class="py-2.5 px-3 font-semibold">สายหลัก</th>
+              <th class="py-2.5 px-3 font-semibold">เส้นทาง</th>
+              <th class="py-2.5 px-3 font-semibold text-center">ชั่วโมงวิ่ง</th>
+              <th class="py-2.5 px-3 font-semibold text-center">จำนวนเที่ยวเดี่ยว</th>
+              <th class="py-2.5 px-3 font-semibold text-center">ทำได้ / เป้าหมาย</th>
+              <th class="py-2.5 px-3 font-semibold text-center">% ความสำเร็จ</th>
+            </tr>
+          </thead>
+          <tbody id="routeTableBody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="6" class="py-8 text-center text-slate-400">ยังไม่มีข้อมูลสายรถ</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
-  <!-- Coach Drill-Down Detail Modal -->
-  <div id="coachDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-      <!-- Modal Header -->
-      <div class="bg-gradient-to-r from-blue-950 to-blue-900 text-white px-6 py-4 flex items-center justify-between">
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>ระบบบันทึกและติดตามสถิติ KPI พนักงานต้อนรับ (โค้ช) สะสม • บริษัท นครชัยแอร์ จำกัด</p>
+      <p>จัดเก็บข้อมูลแยกตามวันที่บนเบราว์เซอร์ (IndexedDB) และดึงสายรถแบบไดนามิกทุกสาย</p>
+    </div>
+  </footer>
+
+  <!-- Coach Drill-down Modal -->
+  <div id="coachModal" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="modalCoachCode" class="text-xs font-bold bg-sky-400 text-blue-950 px-2.5 py-0.5 rounded-md">-</span>
-            <h3 id="modalCoachName" class="text-lg font-bold">-</h3>
-            <span id="modalCoachPhone" class="text-xs text-blue-200"></span>
-          </div>
-          <p id="modalCoachSubStats" class="text-xs text-blue-200 mt-1">-</p>
+          <h3 id="modalCoachTitle" class="text-lg font-bold">รายละเอียด KPI รายบุคคล</h3>
+          <p id="modalCoachSubtitle" class="text-xs text-slate-300 mt-0.5"></p>
         </div>
-        <button type="button" onclick="closeCoachModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button id="btnCloseModal" type="button" class="text-slate-300 hover:text-white text-2xl leading-none px-2 cursor-pointer">&times;</button>
       </div>
+      <div id="modalCoachBody" class="p-6 overflow-y-auto space-y-5 text-sm"></div>
+    </div>
+  </div>
 
-      <!-- Modal Body (Scrollable Trip List) -->
-      <div class="p-5 overflow-y-auto flex-1 space-y-4">
-        <div id="modalNoTripNotice" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 text-xs">
-          หมายเหตุ: ชุดข้อมูลบางวันถูกนำเข้าจากชีต 'สรุปรายโค้ช' โดยไม่มีรายละเอียดรายเที่ยว ระบบจึงแสดงเฉพาะรายการเที่ยวที่มีข้อมูลรายละเอียด
-        </div>
-
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left border-collapse min-w-[850px]">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700 text-xs font-bold border-b border-slate-200">
-                <th class="py-3 px-3">วันที่</th>
-                <th class="py-3 px-3">สายหลัก / เส้นทาง</th>
-                <th class="py-3 px-3">เบอร์รถ</th>
-                <th class="py-3 px-3">เที่ยวเวลา</th>
-                <th class="py-3 px-3">พขร.</th>
-                <th class="py-3 px-3 text-center">ผลรอบนี้</th>
-                <th class="py-3 px-2 text-center">ชม.4<br><span class="font-normal text-[10px]">(ผ้าเย็น)</span></th>
-                <th class="py-3 px-2 text-center">ชม.5<br><span class="font-normal text-[10px]">(พูดคุย)</span></th>
-                <th class="py-3 px-2 text-center">ชม.6<br><span class="font-normal text-[10px]">(ผ้าเย็น)</span></th>
-                <th class="py-3 px-2 text-center">ชม.7<br><span class="font-normal text-[10px]">(พูดคุย)</span></th>
-                <th class="py-3 px-2 text-center">ชม.8<br><span class="font-normal text-[10px]">(ผ้าเย็น)</span></th>
-              </tr>
-            </thead>
-            <tbody id="modalCoachTripsBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
-              <!-- Populated by JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button type="button" onclick="closeCoachModal()" class="px-5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold cursor-pointer">
-          ปิดหน้าต่าง
-        </button>
+  <!-- Duplicate Date Overwrite/Skip Confirmation Modal (No confirm() used) -->
+  <div id="dupDateModal" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">พบข้อมูลของวันที่นี้ในระบบอยู่แล้ว</h3>
+      <p id="dupDateMessage" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnDupSkip" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm hover:bg-slate-50 cursor-pointer">ข้าม (เก็บของเดิม)</button>
+        <button id="btnDupOverwrite" type="button" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 cursor-pointer">เขียนทับข้อมูลวันนี้</button>
       </div>
     </div>
   </div>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>ระบบบันทึกและติดตามสถิติ KPI พนักงานต้อนรับ (โค้ช) สะสมรายวัน/รายเดือน — บันทึกอัตโนมัติในเบราว์เซอร์</p>
-      <p>แนะนำให้กด "สำรองฐานข้อมูล (.json)" เป็นประจำเพื่อสำรองและแชร์ข้อมูลให้ทีมงาน</p>
+  <!-- Clear All Data Confirmation Modal (No confirm() used) -->
+  <div id="clearAllModal" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200 space-y-4">
+      <h3 class="text-base font-bold text-rose-700">ยืนยันการล้างข้อมูลสถิติสะสมทั้งหมด</h3>
+      <p class="text-sm text-slate-600">
+        ข้อมูลทุกวันที่บันทึกไว้ในฐานข้อมูลสะสมของเบราว์เซอร์นี้จะถูกลบทั้งหมด คุณควรสำรองข้อมูล (.json) ก่อนหากต้องการเก็บไว้
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCancelClearAll" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm hover:bg-slate-50 cursor-pointer">ยกเลิก</button>
+        <button id="btnConfirmClearAll" type="button" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 cursor-pointer">ยืนยันลบทั้งหมด</button>
+      </div>
     </div>
-  </footer>
+  </div>
 
   <script>
     // =========================================================================
-    // CONSTANTS & STATE
+    // CONSTANTS & APPLICATION STATE
     // =========================================================================
-    const STORAGE_KEY = 'nca_coach_cumulative_kpi_db_v1';
+    const DB_NAME = 'CoachCumulativeKpiDB_v1';
+    const STORE_NAME = 'daily_records';
+    const ALL_HOURS = ['ชม.4', 'ชม.5', 'ชม.6', 'ชม.7', 'ชม.8', 'ชม.9', 'ชม.10', 'ชม.11', 'ชม.12'];
 
-    const ROUTE_NAMES = {
-      '18': 'กท.-เชียงใหม่',
-      '20': 'กท.-ขอนแก่น',
-      '22': 'กท.-อุบลราชธานี',
-      '23': 'กท.-เลย/เชียงคาน',
-      '31': 'กท.-สุรินทร์',
-      '32': 'กท.-บุรีรัมย์',
-      '34-2': 'กท.-กันทรลักษ์',
-      '926': 'กท.-ศรีสะเกษ',
-      '929-2': 'กท.-มุกดาหาร',
-      '945': 'กท.-หนองคาย',
-      '98': 'กท.-อุบลราชธานี (สาย 98)'
-    };
-
-    const HOUR_SLOTS = ['ชม.4', 'ชม.5', 'ชม.6', 'ชม.7', 'ชม.8'];
-
-    // Persistent Database Structure:
-    // {
-    //   days: {
-    //     "2026-11-28": {
-    //       date: "2026-11-28",
-    //       fileName: "KPI_ดูแล_พขร_เที่ยวเดี่ยว_2026-11-28.xlsx",
-    //       importedAt: "2026-11-28T17:00:00.000Z",
-    //       trips: [ ... ],
-    //       coachSummaries: [ ... ] // Fallback if only 'สรุปรายโค้ช' sheet existed
-    //     }
-    //   }
-    // }
-    let database = { days: {} };
-
-    // Staging state before confirming Excel import
-    let pendingImport = null;
-    let pendingDeleteDate = null;
-
-    // Aggregated Coach List for current filter view
-    let currentAggregatedCoaches = [];
-    let currentFilteredTrips = [];
-
-    // Chart.js Instances
+    let db = null;
+    let allDailyRecords = [];
+    let pendingImportPayload = null;
     let hourlyChartInstance = null;
     let routeChartInstance = null;
 
     // =========================================================================
-    // INITIALIZATION
+    // TOAST NOTIFICATION HELPER (NO alert() USED)
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadDatabaseFromStorage();
-      setupEventListeners();
-      refreshDashboard();
-      lucide.createIcons();
-    });
-
-    function loadDatabaseFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object' && parsed.days) {
-            database = parsed;
-          }
-        }
-      } catch (err) {
-        console.error('Failed to read localStorage:', err);
-        showToast('ไม่สามารถอ่านข้อมูลเก่าจากเบราว์เซอร์ได้: ' + err.message, 'error');
-      }
-    }
-
-    function saveDatabaseToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
-      } catch (err) {
-        console.error('Failed to save localStorage:', err);
-        showToast('พื้นที่จัดเก็บในเบราว์เซอร์เต็ม กรุณากดสำรองฐานข้อมูล (.json) และลบวันที่เก่าออก', 'error');
-      }
-    }
-
-    // =========================================================================
-    // TOAST NOTIFICATION HELPER
-    // =========================================================================
-    function showToast(msg, type = 'success') {
+    function showToast(message, type = 'success') {
+      const wrapper = document.getElementById('toastWrapper');
       const banner = document.getElementById('toastBanner');
       const msgEl = document.getElementById('toastMessage');
-      const iconEl = document.getElementById('toastIcon');
 
       banner.classList.remove(
-        'hidden',
         'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
         'bg-rose-50', 'border-rose-200', 'text-rose-800',
         'bg-blue-50', 'border-blue-200', 'text-blue-800'
@@ -668,1115 +401,981 @@
 
       if (type === 'error') {
         banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
-        iconEl.setAttribute('data-lucide', 'alert-circle');
       } else if (type === 'info') {
         banner.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-800');
-        iconEl.setAttribute('data-lucide', 'info');
       } else {
         banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-        iconEl.setAttribute('data-lucide', 'check-circle-2');
       }
 
-      msgEl.textContent = msg;
-      lucide.createIcons();
+      msgEl.textContent = message;
+      wrapper.classList.remove('hidden');
     }
 
     function hideToast() {
-      document.getElementById('toastBanner').classList.add('hidden');
+      document.getElementById('toastWrapper').classList.add('hidden');
     }
 
     // =========================================================================
-    // EVENT LISTENERS
+    // INDEXEDDB PERSISTENCE ('CoachCumulativeKpiDB_v1')
     // =========================================================================
-    function setupEventListeners() {
-      // Excel file input & drag-n-drop
-      const fileInput = document.getElementById('fileImportExcel');
-      const dropZone = document.getElementById('dropZoneExcel');
-
-      fileInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          parseImportedExcelFile(e.target.files[0]);
-          e.target.value = '';
-        }
-      });
-
-      dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropZone.classList.add('border-blue-600', 'bg-blue-50');
-      });
-      dropZone.addEventListener('dragleave', () => {
-        dropZone.classList.remove('border-blue-600', 'bg-blue-50');
-      });
-      dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('border-blue-600', 'bg-blue-50');
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-          parseImportedExcelFile(e.dataTransfer.files[0]);
-        }
-      });
-
-      // Staging confirm / cancel
-      document.getElementById('btnConfirmImport').addEventListener('click', handleConfirmImportClick);
-      document.getElementById('btnCancelImport').addEventListener('click', () => {
-        pendingImport = null;
-        document.getElementById('importStagingBox').classList.add('hidden');
-      });
-
-      // Duplicate Modal Buttons
-      document.getElementById('btnDupSkip').addEventListener('click', () => {
-        document.getElementById('duplicateModal').classList.add('hidden');
-        pendingImport = null;
-        document.getElementById('importStagingBox').classList.add('hidden');
-        showToast('ข้ามการนำเข้าข้อมูลซ้ำซ้อนเรียบร้อยแล้ว', 'info');
-      });
-
-      document.getElementById('btnDupOverwrite').addEventListener('click', () => {
-        document.getElementById('duplicateModal').classList.add('hidden');
-        if (pendingImport) {
-          commitImportToDatabase(pendingImport);
-        }
-      });
-
-      // Delete Confirmation Modal Buttons
-      document.getElementById('btnDelCancel').addEventListener('click', () => {
-        pendingDeleteDate = null;
-        document.getElementById('deleteConfirmModal').classList.add('hidden');
-      });
-
-      document.getElementById('btnDelConfirm').addEventListener('click', () => {
-        if (pendingDeleteDate && database.days[pendingDeleteDate]) {
-          delete database.days[pendingDeleteDate];
-          saveDatabaseToStorage();
-          refreshDashboard();
-          showToast(`ลบข้อมูลวันที่ ${formatThaiDate(pendingDeleteDate)} ออกจากฐานข้อมูลแล้ว`, 'info');
-        }
-        pendingDeleteDate = null;
-        document.getElementById('deleteConfirmModal').classList.add('hidden');
-      });
-
-      // Sample Data, JSON Backup & Restore
-      document.getElementById('btnLoadSample').addEventListener('click', loadSampleData20261128);
-      document.getElementById('btnBackupJson').addEventListener('click', backupDatabaseJson);
-      document.getElementById('fileRestoreJson').addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          restoreDatabaseJson(e.target.files[0]);
-          e.target.value = '';
-        }
-      });
-
-      // Filters & Search
-      document.getElementById('filterPeriod').addEventListener('change', (e) => {
-        const customBox = document.getElementById('customDateRangeBox');
-        if (e.target.value === 'CUSTOM') {
-          customBox.classList.remove('hidden');
-        } else {
-          customBox.classList.add('hidden');
-        }
-        refreshDashboard();
-      });
-
-      document.getElementById('filterStartDate').addEventListener('change', refreshDashboard);
-      document.getElementById('filterEndDate').addEventListener('change', refreshDashboard);
-      document.getElementById('filterRoute').addEventListener('change', refreshDashboard);
-      document.getElementById('searchCoachInput').addEventListener('input', renderLeaderboardTable);
-      document.getElementById('filterEvalStatus').addEventListener('change', renderLeaderboardTable);
-      document.getElementById('sortCoachBy').addEventListener('change', renderLeaderboardTable);
-
-      // Export Cumulative Excel
-      document.getElementById('btnExportCumulative').addEventListener('click', exportCumulativeExcel);
-
-      // Tabs Switching
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.tab-btn').forEach(b => {
-            b.classList.remove('active-tab', 'bg-white', 'text-blue-950', 'border-t', 'border-x', 'border-slate-200', '-mb-px', 'font-bold');
-            b.classList.add('text-slate-500', 'font-semibold');
-          });
-          btn.classList.add('active-tab', 'bg-white', 'text-blue-950', 'border-t', 'border-x', 'border-slate-200', '-mb-px', 'font-bold');
-          btn.classList.remove('text-slate-500', 'font-semibold');
-
-          const target = btn.getAttribute('data-tab');
-          document.querySelectorAll('.tab-content').forEach(tc => tc.classList.add('hidden'));
-          document.getElementById(target).classList.remove('hidden');
-
-          if (target === 'tabAnalytics') {
-            renderAnalyticsCharts();
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            database.createObjectStore(STORE_NAME, { keyPath: 'date' });
           }
-        });
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function getAllRecordsFromDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const rows = (req.result || []).sort((a, b) => a.date.localeCompare(b.date));
+          resolve(rows);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function putRecordToDB(record) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.put(record);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function deleteRecordFromDB(dateStr) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(dateStr);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function clearAllRecordsInDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
       });
     }
 
     // =========================================================================
-    // PARSING COACH STRING: "2-11372 สุธารินี ชาวสองคอน (0627317565)"
+    // NORMALIZATION & PARSING HELPERS
     // =========================================================================
-    function parseCoachIdentity(rawCoachStr) {
-      const clean = String(rawCoachStr || '').trim();
-      if (!clean || clean === '-' || clean === 'ไม่ระบุโค้ช') {
-        return {
-          raw: 'ไม่ระบุโค้ช',
-          code: 'ไม่ระบุรหัส',
-          fullName: 'ไม่ระบุชื่อโค้ช',
-          phone: '',
-          uniqueKey: 'UNKNOWN_COACH'
-        };
+    function parseCoachIdentity(rawCoach) {
+      const cleaned = String(rawCoach || '').trim();
+      if (!cleaned || cleaned === '-') {
+        return { id: '-', name: 'ไม่ระบุโค้ช', phone: '-', raw: cleaned };
       }
-
-      // Extract phone in parentheses e.g. (0627317565) or (081-234-5678)
-      let phone = '';
-      let withoutPhone = clean;
-      const phoneMatch = clean.match(/\(([0-9\-\s]{8,15})\)/);
-      if (phoneMatch) {
-        phone = phoneMatch[1].trim();
-        withoutPhone = clean.replace(phoneMatch[0], '').trim();
+      const phoneMatch = cleaned.match(/\(([0-9\-\s]{8,15})\)/);
+      const phone = phoneMatch ? phoneMatch[1].trim() : '-';
+      const withoutPhone = cleaned.replace(/\([0-9\-\s]{8,15}\)/g, '').trim();
+      const idMatch = withoutPhone.match(/^([0-9]+-[0-9A-Za-z]+)\s+(.+)$/);
+      if (idMatch) {
+        return { id: idMatch[1].trim(), name: idMatch[2].trim(), phone, raw: cleaned };
       }
-
-      // Extract leading employee code e.g. "2-11372" or "1-0045"
-      let code = '';
-      let fullName = withoutPhone;
-      const codeMatch = withoutPhone.match(/^([0-9]+-[0-9]+)\s+(.+)$/);
-      if (codeMatch) {
-        code = codeMatch[1].trim();
-        fullName = codeMatch[2].trim();
-      } else {
-        // Fallback: if starts with digits/dashes
-        const altMatch = withoutPhone.match(/^([A-Za-z0-9\-]{3,12})\s+(.+)$/);
-        if (altMatch) {
-          code = altMatch[1].trim();
-          fullName = altMatch[2].trim();
-        } else {
-          code = '-';
-          fullName = withoutPhone;
-        }
-      }
-
-      const uniqueKey = code !== '-' ? `${code}__${fullName}` : fullName;
-
-      return {
-        raw: clean,
-        code,
-        fullName,
-        phone,
-        uniqueKey
-      };
+      return { id: '-', name: withoutPhone || cleaned, phone, raw: cleaned };
     }
 
-    // =========================================================================
-    // PARSING IMPORTED EXCEL FILE
-    // =========================================================================
-    function extractDateFromFilename(fileName) {
-      // Match YYYY-MM-DD in filename e.g. KPI_ดูแล_พขร_เที่ยวเดี่ยว_2026-11-28.xlsx
-      const m = fileName.match(/(\d{4})-(\d{2})-(\d{2})/);
-      if (m) {
-        return `${m[1]}-${m[2]}-${m[3]}`;
-      }
-      // Match DD-MM-YYYY or DD_MM_YYYY
-      const m2 = fileName.match(/(\d{2})[-_](\d{2})[-_](\d{4})/);
-      if (m2) {
-        let y = parseInt(m2[3], 10);
-        if (y > 2400) y -= 543;
-        return `${y}-${m2[2]}-${m2[1]}`;
-      }
+    function extractDateFromFilename(filename) {
+      const m = String(filename || '').match(/(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
       return new Date().toISOString().slice(0, 10);
     }
 
-    function parseImportedExcelFile(file) {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
+    function parseNumberSafe(val, fallback = 0) {
+      if (typeof val === 'number' && !isNaN(val)) return val;
+      const num = parseFloat(String(val || '').replace(/[^0-9.-]/g, ''));
+      return isNaN(num) ? fallback : num;
+    }
 
-          const hasTripSheet = workbook.SheetNames.includes('เปรียบเทียบรายเที่ยว');
-          const hasCoachSheet = workbook.SheetNames.includes('สรุปรายโค้ช');
+    // Strip trailing '-1', '-2', etc. except preserve '34-2' and '929-2'; works dynamically for ALL route numbers
+    function normalizeRouteKey(rawRoute, fullRoute) {
+      const s = String(rawRoute || fullRoute || '').trim().replace(/^สาย\s*/i, '');
+      if (!s) return 'ไม่ระบุสาย';
+      const compound = s.match(/^(\d+-\d+)/);
+      if (compound && (compound[1] === '34-2' || compound[1] === '929-2')) {
+        return compound[1];
+      }
+      const leadingNum = s.match(/^(\d+)/);
+      if (leadingNum) return leadingNum[1];
+      return s.split(/\s+/)[0] || s;
+    }
 
-          if (!hasTripSheet && !hasCoachSheet) {
-            showToast('ไม่พบชีต "เปรียบเทียบรายเที่ยว" หรือ "สรุปรายโค้ช" ในไฟล์ Excel นี้ กรุณาตรวจสอบไฟล์ที่อัปโหลด', 'error');
-            return;
-          }
+    function parseWorkbookToDailyRecord(workbook, fileName, overrideDate = null) {
+      const dateStr = overrideDate || extractDateFromFilename(fileName);
+      const sheetNames = workbook.SheetNames || [];
 
-          let parsedTrips = [];
-          let parsedCoachSummaries = [];
+      const tripSheetName = sheetNames.find(n => n.includes('เปรียบเทียบรายเที่ยว')) || sheetNames[0];
+      const routeSheetName = sheetNames.find(n => n.includes('สรุปรายสายรถ'));
+      const coachSheetName = sheetNames.find(n => n.includes('สรุปรายโค้ช'));
 
-          if (hasTripSheet) {
-            const wsTrips = workbook.Sheets['เปรียบเทียบรายเที่ยว'];
-            const tripRows = XLSX.utils.sheet_to_json(wsTrips, { defval: '' });
+      let trips = [];
+      const routeMetaMap = {};
 
-            parsedTrips = tripRows
-              .filter(r => String(r['สายหลัก'] || '').trim() !== '' || String(r['โค้ช (พนักงานต้อนรับ)'] || '').trim() !== '')
-              .map(r => {
-                const routeKey = String(r['สายหลัก'] || '').trim();
-                const fullRoute = String(r['เส้นทางเต็ม'] || '').trim();
-                const busNo = String(r['เบอร์รถ'] || '-').trim();
-                const tripTime = String(r['เที่ยวเวลา'] || '-').trim();
-                const driverName = String(r['พขร. (เที่ยวเดี่ยว)'] || '-').trim();
-                const coachRaw = String(r['โค้ช (พนักงานต้อนรับ)'] || '').trim();
-                const coachInfo = parseCoachIdentity(coachRaw);
-
-                const drivingHours = parseInt(r['ชั่วโมงวิ่ง (ชม.)'], 10) || 0;
-                const targetRounds = parseInt(r['เป้าหมาย (รอบ)'], 10) || 0;
-                const doneRounds = parseInt(r['ทำได้ (รอบ)'], 10) || 0;
-
-                const slots = {
-                  'ชม.4': String(r['ชม.4 (ผ้าเย็น)'] || 'ไม่ต้องส่ง').trim(),
-                  'ชม.5': String(r['ชม.5 (พูดคุย)'] || 'ไม่ต้องส่ง').trim(),
-                  'ชม.6': String(r['ชม.6 (ผ้าเย็น)'] || 'ไม่ต้องส่ง').trim(),
-                  'ชม.7': String(r['ชม.7 (พูดคุย)'] || 'ไม่ต้องส่ง').trim(),
-                  'ชม.8': String(r['ชม.8 (ผ้าเย็น)'] || 'ไม่ต้องส่ง').trim()
-                };
-
-                return {
-                  routeKey,
-                  fullRoute,
-                  busNo,
-                  tripTime,
-                  driverName,
-                  coachRaw,
-                  coachCode: coachInfo.code,
-                  coachName: coachInfo.fullName,
-                  coachPhone: coachInfo.phone,
-                  coachKey: coachInfo.uniqueKey,
-                  drivingHours,
-                  targetRounds,
-                  doneRounds,
-                  slots
-                };
-              });
-          }
-
-          if (hasCoachSheet) {
-            const wsCoach = workbook.Sheets['สรุปรายโค้ช'];
-            const coachRows = XLSX.utils.sheet_to_json(wsCoach, { defval: '' });
-
-            parsedCoachSummaries = coachRows
-              .filter(r => String(r['ชื่อโค้ช'] || '').trim() !== '')
-              .map(r => {
-                const coachRaw = String(r['ชื่อโค้ช'] || '').trim();
-                const coachInfo = parseCoachIdentity(coachRaw);
-                return {
-                  coachRaw,
-                  coachCode: coachInfo.code,
-                  coachName: coachInfo.fullName,
-                  coachPhone: coachInfo.phone,
-                  coachKey: coachInfo.uniqueKey,
-                  tripCount: parseInt(r['จำนวนเที่ยวเดี่ยว'], 10) || 0,
-                  targetRounds: parseInt(r['รอบเป้าหมาย'], 10) || 0,
-                  doneRounds: parseInt(r['รอบที่ส่งแล้ว'], 10) || 0
-                };
-              });
-          }
-
-          if (parsedTrips.length === 0 && parsedCoachSummaries.length === 0) {
-            showToast('ไม่พบแถวข้อมูลที่ใช้งานได้ในไฟล์ Excel นี้', 'error');
-            return;
-          }
-
-          const detectedDate = extractDateFromFilename(file.name);
-          const uniqueCoachesCount = parsedTrips.length > 0
-            ? new Set(parsedTrips.map(t => t.coachKey)).size
-            : parsedCoachSummaries.length;
-
-          pendingImport = {
-            fileName: file.name,
-            date: detectedDate,
-            trips: parsedTrips,
-            coachSummaries: parsedCoachSummaries
+      // Pre-populate route metadata from 'สรุปรายสายรถ' sheet if present
+      if (routeSheetName) {
+        const rRows = XLSX.utils.sheet_to_json(workbook.Sheets[routeSheetName], { defval: '' });
+        rRows.forEach(rr => {
+          const rMain = String(rr['สายหลัก'] || '').trim();
+          const rDesc = String(rr['เส้นทาง'] || rMain || '').trim();
+          if (!rMain && !rDesc) return;
+          const rKey = normalizeRouteKey(rMain, rDesc);
+          const dHrs = parseNumberSafe(rr['ระยะเวลาวิ่ง (ชม.)'] || rr['ชั่วโมงวิ่ง (ชม.)'], 0);
+          routeMetaMap[rKey] = {
+            route: rKey,
+            routeName: rDesc || `สาย ${rKey}`,
+            driveHours: dHrs
           };
-
-          // Show staging bar for user to verify date before saving
-          document.getElementById('stagingFileName').textContent = file.name;
-          document.getElementById('stagingSummaryText').textContent =
-            parsedTrips.length > 0
-              ? `อ่านข้อมูลจากชีต 'เปรียบเทียบรายเที่ยว' ได้ ${parsedTrips.length} เที่ยว | โค้ช ${uniqueCoachesCount} คน`
-              : `อ่านข้อมูลจากชีต 'สรุปรายโค้ช' ได้ ${parsedCoachSummaries.length} คน`;
-          document.getElementById('stagingDateInput').value = detectedDate;
-          document.getElementById('importStagingBox').classList.remove('hidden');
-
-          showToast(`อ่านไฟล์ "${file.name}" สำเร็จ กรุณาตรวจสอบวันที่และกด "บันทึกเข้าฐานข้อมูลสะสม"`, 'info');
-        } catch (err) {
-          console.error(err);
-          showToast('เกิดข้อผิดพลาดในการอ่านไฟล์ Excel: ' + err.message, 'error');
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function handleConfirmImportClick() {
-      if (!pendingImport) return;
-      const chosenDate = document.getElementById('stagingDateInput').value;
-      if (!chosenDate) {
-        showToast('กรุณาระบุวันที่ของชุดข้อมูลก่อนบันทึก', 'error');
-        return;
+        });
       }
 
-      pendingImport.date = chosenDate;
+      if (tripSheetName) {
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[tripSheetName], { defval: '' });
+        trips = rows
+          .filter(r => String(r['โค้ช (พนักงานต้อนรับ)'] || r['ชื่อโค้ช'] || r['สายหลัก'] || '').trim() !== '')
+          .map(r => {
+            const rawCoach = r['โค้ช (พนักงานต้อนรับ)'] || r['ชื่อโค้ช'] || '';
+            const coachInfo = parseCoachIdentity(rawCoach);
+            const rawRouteMain = String(r['สายหลัก'] || '').trim();
+            const fullRoute = String(r['เส้นทางเต็ม'] || r['เส้นทาง'] || rawRouteMain || '').trim();
+            const routeKey = normalizeRouteKey(rawRouteMain, fullRoute);
+            const driveHours = parseNumberSafe(r['ชั่วโมงวิ่ง (ชม.)'] || r['ระยะเวลาวิ่ง (ชม.)'], routeMetaMap[routeKey]?.driveHours || 0);
+            const target = parseNumberSafe(r['เป้าหมาย (รอบ)'], 0);
+            const done = parseNumberSafe(r['ทำได้ (รอบ)'], 0);
 
-      // Check for duplicate date in database
-      if (database.days[chosenDate]) {
-        document.getElementById('dupModalDateLabel').textContent = `วันที่ ${formatThaiDate(chosenDate)} (${chosenDate})`;
-        document.getElementById('duplicateModal').classList.remove('hidden');
-        return;
-      }
+            if (!routeMetaMap[routeKey]) {
+              routeMetaMap[routeKey] = {
+                route: routeKey,
+                routeName: fullRoute || `สาย ${routeKey}`,
+                driveHours
+              };
+            } else {
+              if (driveHours > 0 && !routeMetaMap[routeKey].driveHours) {
+                routeMetaMap[routeKey].driveHours = driveHours;
+              }
+              if (fullRoute && routeMetaMap[routeKey].routeName === routeKey) {
+                routeMetaMap[routeKey].routeName = fullRoute;
+              }
+            }
 
-      commitImportToDatabase(pendingImport);
-    }
+            const hourStatus = {};
+            ALL_HOURS.forEach(h => {
+              const matchedKey = Object.keys(r).find(k => k.startsWith(h));
+              if (matchedKey) {
+                hourStatus[h] = String(r[matchedKey] || '').trim();
+              }
+            });
 
-    function commitImportToDatabase(importObj) {
-      database.days[importObj.date] = {
-        date: importObj.date,
-        fileName: importObj.fileName,
-        importedAt: new Date().toISOString(),
-        trips: importObj.trips,
-        coachSummaries: importObj.coachSummaries
-      };
-
-      saveDatabaseToStorage();
-      pendingImport = null;
-      document.getElementById('importStagingBox').classList.add('hidden');
-      refreshDashboard();
-      showToast(`บันทึกสถิติวันที่ ${formatThaiDate(importObj.date)} เข้าฐานข้อมูลสะสมเรียบร้อยแล้ว!`, 'success');
-    }
-
-    // =========================================================================
-    // JSON BACKUP & RESTORE
-    // =========================================================================
-    function backupDatabaseJson() {
-      const dayKeys = Object.keys(database.days);
-      if (dayKeys.length === 0) {
-        showToast('ยังไม่มีข้อมูลในฐานข้อมูลสำหรับสำรองไฟล์', 'error');
-        return;
-      }
-
-      const payload = {
-        app: 'Coach Cumulative KPI Tracker',
-        version: '1.0',
-        exportedAt: new Date().toISOString(),
-        days: database.days
-      };
-
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const today = new Date().toISOString().slice(0, 10);
-      a.href = url;
-      a.download = `ฐานข้อมูลสะสม_KPI_โค้ช_${today}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      showToast(`ดาวน์โหลดไฟล์สำรองฐานข้อมูล (${dayKeys.length} วัน) เรียบร้อยแล้ว`, 'success');
-    }
-
-    function restoreDatabaseJson(file) {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed || typeof parsed !== 'object' || !parsed.days) {
-            showToast('รูปแบบไฟล์สำรองฐานข้อมูล .json ไม่ถูกต้อง', 'error');
-            return;
-          }
-
-          const incomingDates = Object.keys(parsed.days);
-          if (incomingDates.length === 0) {
-            showToast('ไม่พบข้อมูลรายวันในไฟล์ .json ที่เลือก', 'error');
-            return;
-          }
-
-          // Merge days into database
-          incomingDates.forEach(d => {
-            database.days[d] = parsed.days[d];
+            return {
+              date: dateStr,
+              route: routeKey,
+              fullRoute: fullRoute || routeMetaMap[routeKey].routeName || `สาย ${routeKey}`,
+              busNo: String(r['เบอร์รถ'] || '-').trim(),
+              tripTime: String(r['เที่ยวเวลา'] || '-').trim(),
+              driver: String(r['พขร. (เที่ยวเดี่ยว)'] || '-').trim(),
+              coachKey: `${coachInfo.id}|${coachInfo.name}|${coachInfo.phone}`,
+              coachId: coachInfo.id,
+              coachName: coachInfo.name,
+              coachPhone: coachInfo.phone,
+              driveHours,
+              target,
+              done,
+              hourStatus
+            };
           });
+      }
 
-          saveDatabaseToStorage();
-          refreshDashboard();
-          showToast(`กู้คืนและผสานฐานข้อมูลสำเร็จ (${incomingDates.length} วัน)`, 'success');
-        } catch (err) {
-          console.error(err);
-          showToast('ไม่สามารถอ่านไฟล์ .json ได้: ' + err.message, 'error');
-        }
+      // Fallback if file only contains 'สรุปรายโค้ช'
+      if (trips.length === 0 && coachSheetName) {
+        const cRows = XLSX.utils.sheet_to_json(workbook.Sheets[coachSheetName], { defval: '' });
+        trips = cRows
+          .filter(r => String(r['ชื่อโค้ช'] || '').trim() !== '')
+          .map((r, idx) => {
+            const coachInfo = parseCoachIdentity(r['ชื่อโค้ช']);
+            return {
+              date: dateStr,
+              route: 'รวมทุกสาย',
+              fullRoute: 'สรุปรายโค้ช',
+              busNo: '-',
+              tripTime: `สรุป #${idx + 1}`,
+              driver: '-',
+              coachKey: `${coachInfo.id}|${coachInfo.name}|${coachInfo.phone}`,
+              coachId: coachInfo.id,
+              coachName: coachInfo.name,
+              coachPhone: coachInfo.phone,
+              driveHours: 0,
+              target: parseNumberSafe(r['รอบเป้าหมาย'], 0),
+              done: parseNumberSafe(r['รอบที่ส่งแล้ว'], 0),
+              hourStatus: {}
+            };
+          });
+      }
+
+      return {
+        date: dateStr,
+        fileName,
+        importedAt: new Date().toISOString(),
+        tripsCount: trips.length,
+        routesDetected: Object.values(routeMetaMap),
+        trips
       };
-      reader.readAsText(file, 'utf-8');
     }
 
-    // =========================================================================
-    // SAMPLE DATA LOADER (REAL EXAMPLES FROM 2026-11-28)
-    // =========================================================================
-    function loadSampleData20261128() {
-      const sampleDate = '2026-11-28';
-      const sampleTripsRaw = [
-        // 100% Complete Coaches
-        { routeKey: '18', fullRoute: '18-1 กท.-เชียงใหม่', busNo: '18-24', tripTime: '20:00', driverName: 'สมชาย ใจดี', coachRaw: '2-11372 สุธารินี ชาวสองคอน (0627317565)', drivingHours: 8, targetRounds: 5, doneRounds: 5, slots: { 'ชม.4': '00:05 (ผ้าเย็น)', 'ชม.5': '01:02 (พูดคุย)', 'ชม.6': '02:04 (ผ้าเย็น)', 'ชม.7': '03:01 (พูดคุย)', 'ชม.8': '04:06 (ผ้าเย็น)' } },
-        { routeKey: '20', fullRoute: '20-1 กท.-ขอนแก่น', busNo: '20-15', tripTime: '21:00', driverName: 'วิชัย รักงาน', coachRaw: '2-9075 จีรภา แฝงบุญ (0894123341)', drivingHours: 5, targetRounds: 2, doneRounds: 2, slots: { 'ชม.4': '01:03 (ผ้าเย็น)', 'ชม.5': '02:01 (พูดคุย)', 'ชม.6': 'ไม่ต้องส่ง', 'ชม.7': 'ไม่ต้องส่ง', 'ชม.8': 'ไม่ต้องส่ง' } },
-        { routeKey: '22', fullRoute: '22-1 กท.-อุบลราชธานี', busNo: '22-09', tripTime: '20:30', driverName: 'ประสิทธิ์ มั่นคง', coachRaw: '2-9098 สนธยา วงค์คำสา (0845129980)', drivingHours: 6, targetRounds: 3, doneRounds: 3, slots: { 'ชม.4': '00:32 (ผ้าเย็น)', 'ชม.5': '01:31 (พูดคุย)', 'ชม.6': '02:34 (ผ้าเย็น)', 'ชม.7': 'ไม่ต้องส่ง', 'ชม.8': 'ไม่ต้องส่ง' } },
-        { routeKey: '31', fullRoute: '31 กท.-สุรินทร์', busNo: '31-07', tripTime: '21:30', driverName: 'อนุชา แสงทอง', coachRaw: '2-11890 กมลชนก ศรีวิไล (0912345678)', drivingHours: 6, targetRounds: 3, doneRounds: 3, slots: { 'ชม.4': '01:33 (ผ้าเย็น)', 'ชม.5': '02:32 (พูดคุย)', 'ชม.6': '03:30 (ผ้าเย็น)', 'ชม.7': 'ไม่ต้องส่ง', 'ชม.8': 'ไม่ต้องส่ง' } },
-
-        // Partial / Coaching Needed Coaches
-        { routeKey: '23', fullRoute: '23 กท.-เลย', busNo: '23-12', tripTime: '20:45', driverName: 'เกรียงไกร พูนสุข', coachRaw: '2-10430 ทักษ์ดนัย อุณวงค์ (0876543210)', drivingHours: 7, targetRounds: 4, doneRounds: 3, slots: { 'ชม.4': '00:46 (ผ้าเย็น)', 'ชม.5': '01:47 (พูดคุย)', 'ชม.6': 'ขาดส่ง', 'ชม.7': '03:45 (พูดคุย)', 'ชม.8': 'ไม่ต้องส่ง' } },
-        { routeKey: '34-2', fullRoute: '34-2 กท.-กันทรลักษ์', busNo: '34-18', tripTime: '21:15', driverName: 'ธนพล ศรีสุข', coachRaw: '2-8857 ปิยะนันทน์ คัมภิรานนท์ (0958871122)', drivingHours: 7, targetRounds: 4, doneRounds: 2, slots: { 'ชม.4': '01:18 (ผ้าเย็น)', 'ชม.5': '02:16 (พูดคุย)', 'ชม.6': 'ขาดส่ง', 'ชม.7': 'ขาดส่ง', 'ชม.8': 'ไม่ต้องส่ง' } },
-        { routeKey: '926', fullRoute: '926 กท.-ศรีสะเกษ', busNo: '926-03', tripTime: '20:15', driverName: 'สุรศักดิ์ ทองมี', coachRaw: '2-10912 วราภรณ์ จันทร์เพ็ญ (0619982233)', drivingHours: 7, targetRounds: 4, doneRounds: 1, slots: { 'ชม.4': '00:20 (ผ้าเย็น)', 'ชม.5': 'ขาดส่ง', 'ชม.6': 'ขาดส่ง', 'ชม.7': 'ขาดส่ง', 'ชม.8': 'ไม่ต้องส่ง' } },
-        { routeKey: '929-2', fullRoute: '929-2 กท.-มุกดาหาร', busNo: '929-05', tripTime: '19:45', driverName: 'มานะ พ่วงหนึ่ง', coachRaw: '2-11504 นฤมล แก้วมณี (0823345566)', drivingHours: 7, targetRounds: 4, doneRounds: 3, slots: { 'ชม.4': '23:48 (ผ้าเย็น)', 'ชม.5': '00:47 (พูดคุย)', 'ชม.6': '01:49 (ผ้าเย็น)', 'ชม.7': 'ขาดส่ง', 'ชม.8': 'ไม่ต้องส่ง' } },
-        { routeKey: '32', fullRoute: '32 กท.-บุรีรัมย์', busNo: '32-04', tripTime: '22:00', driverName: 'สมบัติ ใจกล้า', coachRaw: '2-11372 สุธารินี ชาวสองคอน (0627317565)', drivingHours: 5, targetRounds: 2, doneRounds: 2, slots: { 'ชม.4': '02:01 (ผ้าเย็น)', 'ชม.5': '03:00 (พูดคุย)', 'ชม.6': 'ไม่ต้องส่ง', 'ชม.7': 'ไม่ต้องส่ง', 'ชม.8': 'ไม่ต้องส่ง' } },
-        { routeKey: '945', fullRoute: '945 กท.-หนองคาย', busNo: '945-11', tripTime: '21:00', driverName: 'สมปอง ดีมาก', coachRaw: '2-9811 ศิริลักษณ์ บุญมี (0887766554)', drivingHours: 6, targetRounds: 3, doneRounds: 2, slots: { 'ชม.4': '01:05 (ผ้าเย็น)', 'ชม.5': 'ขาดส่ง', 'ชม.6': '03:02 (ผ้าเย็น)', 'ชม.7': 'ไม่ต้องส่ง', 'ชม.8': 'ไม่ต้องส่ง' } },
-        { routeKey: '98', fullRoute: '98 กท.-อุบลราชธานี', busNo: '98-02', tripTime: '20:30', driverName: 'สมหมาย รุ่งเรือง', coachRaw: '2-10430 ทักษ์ดนัย อุณวงค์ (0876543210)', drivingHours: 7, targetRounds: 4, doneRounds: 4, slots: { 'ชม.4': '00:31 (ผ้าเย็น)', 'ชม.5': '01:30 (พูดคุย)', 'ชม.6': '02:33 (ผ้าเย็น)', 'ชม.7': '03:31 (พูดคุย)', 'ชม.8': 'ไม่ต้องส่ง' } }
+    function buildSampleDailyRecord() {
+      const sampleTrips = [
+        {
+          date: '2026-11-28', route: '18', fullRoute: '18-2 กท.-บนดต.-ชม.', busNo: '18-174-BG+', tripTime: '20:45',
+          driver: '1-9870 อมรเทพ น้ำดอกไม้', coachKey: '2-11372|สุธารินี ชาวสองคอน|0627317565',
+          coachId: '2-11372', coachName: 'สุธารินี ชาวสองคอน', coachPhone: '0627317565',
+          driveHours: 8, target: 5, done: 3,
+          hourStatus: { 'ชม.4': 'ส่งแล้ว', 'ชม.5': 'ส่งแล้ว', 'ชม.6': 'ส่งแล้ว', 'ชม.7': 'ขาดส่ง', 'ชม.8': 'ขาดส่ง' }
+        },
+        {
+          date: '2026-11-28', route: '20', fullRoute: '20-1 กท. - ขก.', busNo: '20-141-BG+', tripTime: '19:15',
+          driver: '1-10548 สมชาย กลิ่นจันทร์', coachKey: '2-9098|สนธยา วงค์คำสา|0952154153',
+          coachId: '2-9098', coachName: 'สนธยา วงค์คำสา', coachPhone: '0952154153',
+          driveHours: 5, target: 2, done: 1,
+          hourStatus: { 'ชม.4': 'ส่งแล้ว', 'ชม.5': 'ขาดส่ง' }
+        },
+        {
+          date: '2026-11-28', route: '20', fullRoute: '20-1 กท. - ขก.', busNo: '20-108-BG+', tripTime: '21:30',
+          driver: '1-9812 วีระชัย สุขเกษม', coachKey: '2-11393|ศิริญญา แก้วสมบัติ|0655783929',
+          coachId: '2-11393', coachName: 'ศิริญญา แก้วสมบัติ', coachPhone: '0655783929',
+          driveHours: 5, target: 2, done: 2,
+          hourStatus: { 'ชม.4': 'ส่งแล้ว', 'ชม.5': 'ส่งแล้ว' }
+        },
+        {
+          date: '2026-11-28', route: '34-2', fullRoute: '34-2 กท.-กันทรลักษ์', busNo: '34-015-BG+', tripTime: '21:15',
+          driver: '1-8402 อนุชา แสงทอง', coachKey: '2-8857|ปิยะนันทน์ คัมภิรานนท์|0958871122',
+          coachId: '2-8857', coachName: 'ปิยะนันทน์ คัมภิรานนท์', coachPhone: '0958871122',
+          driveHours: 7, target: 4, done: 4,
+          hourStatus: { 'ชม.4': 'ส่งแล้ว', 'ชม.5': 'ส่งแล้ว', 'ชม.6': 'ส่งแล้ว', 'ชม.7': 'ส่งแล้ว' }
+        },
+        {
+          date: '2026-11-28', route: '99', fullRoute: '99-1 กท.-นครสวรรค์ (สายเพิ่มเติม)', busNo: '99-002-BG+', tripTime: '19:30',
+          driver: '1-7714 เกรียงไกร พูนสุข', coachKey: '2-10430|ทักษ์ดนัย อุณวงค์|0614768229',
+          coachId: '2-10430', coachName: 'ทักษ์ดนัย อุณวงค์', coachPhone: '0614768229',
+          driveHours: 6, target: 3, done: 3,
+          hourStatus: { 'ชม.4': 'ส่งแล้ว', 'ชม.5': 'ส่งแล้ว', 'ชม.6': 'ส่งแล้ว' }
+        },
+        {
+          date: '2026-11-28', route: '936', fullRoute: '936 กท.- จกร. - บร. (สายเพิ่มเติม)', busNo: '936-005-BG+', tripTime: '21:00',
+          driver: '1-9210 สมเกียรติ ใจดี', coachKey: '2-9075|จีรภา แฝงบุญ|0920012768',
+          coachId: '2-9075', coachName: 'จีรภา แฝงบุญ', coachPhone: '0920012768',
+          driveHours: 6, target: 3, done: 2,
+          hourStatus: { 'ชม.4': 'ส่งแล้ว', 'ชม.5': 'ส่งแล้ว', 'ชม.6': 'ขาดส่ง' }
+        }
       ];
 
-      const formattedTrips = sampleTripsRaw.map(t => {
-        const info = parseCoachIdentity(t.coachRaw);
-        return {
-          ...t,
-          coachCode: info.code,
-          coachName: info.fullName,
-          coachPhone: info.phone,
-          coachKey: info.uniqueKey
-        };
+      return {
+        date: '2026-11-28',
+        fileName: 'KPI_ดูแล_พขร_เที่ยวเดี่ยว_2026-11-28.xlsx (ตัวอย่างรวมสายเพิ่มเติม)',
+        importedAt: new Date().toISOString(),
+        tripsCount: sampleTrips.length,
+        routesDetected: [
+          { route: '18', routeName: '18-2 กท.-บนดต.-ชม.', driveHours: 8 },
+          { route: '20', routeName: '20-1 กท. - ขก.', driveHours: 5 },
+          { route: '34-2', routeName: '34-2 กท.-กันทรลักษ์', driveHours: 7 },
+          { route: '99', routeName: '99-1 กท.-นครสวรรค์', driveHours: 6 },
+          { route: '936', routeName: '936 กท.- จกร. - บร.', driveHours: 6 }
+        ],
+        trips: sampleTrips
+      };
+    }
+
+    // =========================================================================
+    // FILTERING & AGGREGATION
+    // =========================================================================
+    function getFilteredTrips() {
+      const selectedDate = document.getElementById('filterDateSelect').value;
+      const selectedRoute = document.getElementById('filterRouteSelect').value;
+      const query = document.getElementById('searchCoachInput').value.trim().toLowerCase();
+
+      const sourceRecords = selectedDate === 'ALL'
+        ? allDailyRecords
+        : allDailyRecords.filter(r => r.date === selectedDate);
+
+      const trips = [];
+      sourceRecords.forEach(rec => {
+        (rec.trips || []).forEach(t => {
+          if (selectedRoute !== 'ALL' && t.route !== selectedRoute) return;
+          if (query) {
+            const hay = `${t.coachId} ${t.coachName} ${t.coachPhone} ${t.route} ${t.fullRoute}`.toLowerCase();
+            if (!hay.includes(query)) return;
+          }
+          trips.push(t);
+        });
       });
 
-      database.days[sampleDate] = {
-        date: sampleDate,
-        fileName: 'KPI_ดูแล_พขร_เที่ยวเดี่ยว_2026-11-28.xlsx',
-        importedAt: new Date().toISOString(),
-        trips: formattedTrips,
-        coachSummaries: []
-      };
-
-      saveDatabaseToStorage();
-      refreshDashboard();
-      showToast('โหลดข้อมูลตัวอย่างวันที่ 28 พ.ย. 2569 เข้าฐานข้อมูลสะสมเรียบร้อยแล้ว', 'success');
+      return { sourceRecords, trips };
     }
 
-    // =========================================================================
-    // DATE & FILTERING ENGINE
-    // =========================================================================
-    function formatThaiDate(isoDate) {
-      if (!isoDate || !isoDate.includes('-')) return isoDate || '-';
-      const [y, m, d] = isoDate.split('-');
-      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-      const mIdx = parseInt(m, 10) - 1;
-      const thaiYear = parseInt(y, 10) + 543;
-      return `${parseInt(d, 10)} ${months[mIdx] || m} ${thaiYear}`;
-    }
-
-    function getFilteredDayRecords() {
-      const allDates = Object.keys(database.days).sort();
-      if (allDates.length === 0) return [];
-
-      const period = document.getElementById('filterPeriod').value;
-      const latestDate = allDates[allDates.length - 1];
-
-      let selectedDates = allDates;
-
-      if (period === 'THIS_MONTH') {
-        const latestMonthPrefix = latestDate.slice(0, 7); // YYYY-MM
-        selectedDates = allDates.filter(d => d.startsWith(latestMonthPrefix));
-      } else if (period === 'LAST_7_DAYS') {
-        const endMs = new Date(latestDate + 'T00:00:00').getTime();
-        const startMs = endMs - (6 * 24 * 60 * 60 * 1000);
-        selectedDates = allDates.filter(d => {
-          const ms = new Date(d + 'T00:00:00').getTime();
-          return ms >= startMs && ms <= endMs;
-        });
-      } else if (period === 'CUSTOM') {
-        const sVal = document.getElementById('filterStartDate').value;
-        const eVal = document.getElementById('filterEndDate').value;
-        selectedDates = allDates.filter(d => {
-          if (sVal && d < sVal) return false;
-          if (eVal && d > eVal) return false;
-          return true;
-        });
-      }
-
-      return selectedDates.map(d => database.days[d]);
-    }
-
-    // =========================================================================
-    // MAIN DASHBOARD REFRESH & AGGREGATION
-    // =========================================================================
-    function refreshDashboard() {
-      const allDates = Object.keys(database.days).sort();
-      const emptySection = document.getElementById('emptyStateSection');
-      const dashSection = document.getElementById('dashboardContent');
-
-      if (allDates.length === 0) {
-        emptySection.classList.remove('hidden');
-        dashSection.classList.add('hidden');
-        return;
-      }
-
-      emptySection.classList.add('hidden');
-      dashSection.classList.remove('hidden');
-
-      // Initialize custom date inputs if blank
-      const startInput = document.getElementById('filterStartDate');
-      const endInput = document.getElementById('filterEndDate');
-      if (!startInput.value) startInput.value = allDates[0];
-      if (!endInput.value) endInput.value = allDates[allDates.length - 1];
-
-      const activeDayRecords = getFilteredDayRecords();
-      const selectedRoute = document.getElementById('filterRoute').value;
-
-      // Aggregate Coach Statistics
-      const coachMap = new Map();
-      const allTripsFlat = [];
-
-      activeDayRecords.forEach(dayObj => {
-        if (dayObj.trips && dayObj.trips.length > 0) {
-          dayObj.trips.forEach(trip => {
-            if (selectedRoute !== 'ALL' && trip.routeKey !== selectedRoute) return;
-
-            allTripsFlat.push({ ...trip, date: dayObj.date });
-
-            const key = trip.coachKey || parseCoachIdentity(trip.coachRaw).uniqueKey;
-            if (!coachMap.has(key)) {
-              coachMap.set(key, {
-                coachKey: key,
-                coachCode: trip.coachCode || '-',
-                coachName: trip.coachName || trip.coachRaw,
-                coachPhone: trip.coachPhone || '',
-                coachRaw: trip.coachRaw,
-                routes: new Set(),
-                daysWorked: new Set(),
-                tripCount: 0,
-                targetRounds: 0,
-                doneRounds: 0,
-                tripsDetail: []
-              });
-            }
-
-            const c = coachMap.get(key);
-            if (trip.routeKey) c.routes.add(trip.routeKey);
-            c.daysWorked.add(dayObj.date);
-            c.tripCount += 1;
-            c.targetRounds += (trip.targetRounds || 0);
-            c.doneRounds += (trip.doneRounds || 0);
-            c.tripsDetail.push({ ...trip, date: dayObj.date });
-          });
-        } else if (dayObj.coachSummaries && dayObj.coachSummaries.length > 0 && selectedRoute === 'ALL') {
-          // Fallback if day only had 'สรุปรายโค้ช'
-          dayObj.coachSummaries.forEach(cs => {
-            const key = cs.coachKey || parseCoachIdentity(cs.coachRaw).uniqueKey;
-            if (!coachMap.has(key)) {
-              coachMap.set(key, {
-                coachKey: key,
-                coachCode: cs.coachCode || '-',
-                coachName: cs.coachName || cs.coachRaw,
-                coachPhone: cs.coachPhone || '',
-                coachRaw: cs.coachRaw,
-                routes: new Set(),
-                daysWorked: new Set(),
-                tripCount: 0,
-                targetRounds: 0,
-                doneRounds: 0,
-                tripsDetail: []
-              });
-            }
-            const c = coachMap.get(key);
-            c.daysWorked.add(dayObj.date);
-            c.tripCount += (cs.tripCount || 0);
-            c.targetRounds += (cs.targetRounds || 0);
-            c.doneRounds += (cs.doneRounds || 0);
+    function aggregateCoaches(trips) {
+      const map = new Map();
+      trips.forEach(t => {
+        if (!map.has(t.coachKey)) {
+          map.set(t.coachKey, {
+            coachKey: t.coachKey,
+            coachId: t.coachId,
+            coachName: t.coachName,
+            coachPhone: t.coachPhone,
+            datesSet: new Set(),
+            routesSet: new Set(),
+            tripsCount: 0,
+            target: 0,
+            done: 0,
+            trips: []
           });
         }
+        const entry = map.get(t.coachKey);
+        entry.datesSet.add(t.date);
+        if (t.route && t.route !== 'รวมทุกสาย') entry.routesSet.add(t.route);
+        entry.tripsCount += 1;
+        entry.target += t.target;
+        entry.done += t.done;
+        entry.trips.push(t);
       });
 
-      currentFilteredTrips = allTripsFlat;
-      currentAggregatedCoaches = Array.from(coachMap.values()).map(c => {
-        const missingRounds = Math.max(c.targetRounds - c.doneRounds, 0);
-        const pct = c.targetRounds > 0 ? Math.round((c.doneRounds / c.targetRounds) * 100) : 0;
-        let evalCategory = 'COACHING';
-        if (pct === 100) evalCategory = 'EXCELLENT';
-        else if (pct >= 80) evalCategory = 'PASS';
-        else if (pct >= 50) evalCategory = 'WATCH';
-
+      return Array.from(map.values()).map(c => {
+        const rate = c.target > 0 ? (c.done / c.target) * 100 : 0;
         return {
           ...c,
-          routeList: Array.from(c.routes).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
-          daysCount: c.daysWorked.size,
-          missingRounds,
-          pct,
-          evalCategory
+          daysCount: c.datesSet.size,
+          routesList: Array.from(c.routesSet).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+          rate
         };
-      });
-
-      updateOverviewKPICards(activeDayRecords, currentAggregatedCoaches);
-      renderLeaderboardTable();
-      renderImportHistoryTable();
-
-      // Update charts if analytics tab is currently visible
-      if (!document.getElementById('tabAnalytics').classList.contains('hidden')) {
-        renderAnalyticsCharts();
-      }
+      }).sort((a, b) => b.rate - a.rate || b.done - a.done || a.coachName.localeCompare(b.coachName, 'th'));
     }
 
-    function updateOverviewKPICards(dayRecords, coaches) {
-      const daysCount = dayRecords.length;
-      const totalCoaches = coaches.length;
-      const totalTrips = coaches.reduce((s, c) => s + c.tripCount, 0);
-      const totalTarget = coaches.reduce((s, c) => s + c.targetRounds, 0);
-      const totalDone = coaches.reduce((s, c) => s + c.doneRounds, 0);
-      const totalMissing = Math.max(totalTarget - totalDone, 0);
-      const avgPct = totalTarget > 0 ? Math.round((totalDone / totalTarget) * 100) : 0;
-
-      document.getElementById('kpiDaysCount').textContent = daysCount.toLocaleString();
-      if (daysCount > 0) {
-        const sortedD = dayRecords.map(d => d.date).sort();
-        document.getElementById('kpiDateSpanText').textContent =
-          sortedD.length === 1
-            ? formatThaiDate(sortedD[0])
-            : `${formatThaiDate(sortedD[0])} - ${formatThaiDate(sortedD[sortedD.length - 1])}`;
-      } else {
-        document.getElementById('kpiDateSpanText').textContent = '-';
-      }
-
-      document.getElementById('kpiCoachCount').textContent = totalCoaches.toLocaleString();
-      document.getElementById('kpiTripsCount').textContent = totalTrips.toLocaleString();
-      document.getElementById('kpiDoneTotal').textContent = totalDone.toLocaleString();
-      document.getElementById('kpiTargetTotal').textContent = totalTarget.toLocaleString();
-      document.getElementById('kpiMissingTotalText').textContent = `ขาดส่งสะสม ${totalMissing.toLocaleString()} รอบ`;
-
-      document.getElementById('kpiAvgCompliance').textContent = `${avgPct}%`;
-      document.getElementById('kpiAvgBar').style.width = `${avgPct}%`;
-      document.getElementById('kpiAvgStatusLabel').textContent =
-        avgPct >= 80 ? 'ภาพรวมผ่านเกณฑ์มาตรฐาน (≥80%)' : 'ภาพรวมต่ำกว่าเกณฑ์มาตรฐาน (<80%)';
-    }
-
-    // =========================================================================
-    // TAB 1: COACH LEADERBOARD TABLE
-    // =========================================================================
-    function renderLeaderboardTable() {
-      const tbody = document.getElementById('coachLeaderboardBody');
-      tbody.innerHTML = '';
-
-      const query = document.getElementById('searchCoachInput').value.trim().toLowerCase();
-      const evalFilter = document.getElementById('filterEvalStatus').value;
-      const sortBy = document.getElementById('sortCoachBy').value;
-
-      let list = currentAggregatedCoaches.filter(c => {
-        if (evalFilter !== 'ALL' && c.evalCategory !== evalFilter) return false;
-        if (query) {
-          const hay = `${c.coachCode} ${c.coachName} ${c.coachPhone} ${c.routeList.join(' ')}`.toLowerCase();
-          if (!hay.includes(query)) return false;
+    function aggregateRoutes(trips) {
+      const map = new Map();
+      trips.forEach(t => {
+        const rKey = t.route || 'ไม่ระบุสาย';
+        if (!map.has(rKey)) {
+          map.set(rKey, {
+            route: rKey,
+            fullRoute: t.fullRoute || `สาย ${rKey}`,
+            driveHours: t.driveHours || 0,
+            tripsCount: 0,
+            target: 0,
+            done: 0
+          });
         }
+        const item = map.get(rKey);
+        if (t.driveHours > 0 && !item.driveHours) item.driveHours = t.driveHours;
+        if (t.fullRoute && (item.fullRoute === rKey || item.fullRoute === `สาย ${rKey}`)) {
+          item.fullRoute = t.fullRoute;
+        }
+        item.tripsCount += 1;
+        item.target += t.target;
+        item.done += t.done;
+      });
+      return Array.from(map.values())
+        .map(r => ({ ...r, rate: r.target > 0 ? (r.done / r.target) * 100 : 0 }))
+        .sort((a, b) => a.route.localeCompare(b.route, undefined, { numeric: true }));
+    }
+
+    // =========================================================================
+    // UI RENDERING
+    // =========================================================================
+    function refreshFilterOptions() {
+      const dateSel = document.getElementById('filterDateSelect');
+      const prevDate = dateSel.value;
+      dateSel.innerHTML = '<option value="ALL">ทุกวันที่บันทึก (สะสมทั้งหมด)</option>';
+      allDailyRecords.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.date;
+        opt.textContent = `${r.date} (${r.tripsCount} เที่ยว)`;
+        dateSel.appendChild(opt);
+      });
+      if ([...dateSel.options].some(o => o.value === prevDate)) {
+        dateSel.value = prevDate;
+      }
+
+      const routeSel = document.getElementById('filterRouteSelect');
+      const prevRoute = routeSel.value;
+      const routeSet = new Set();
+      allDailyRecords.forEach(rec => {
+        (rec.trips || []).forEach(t => {
+          if (t.route && t.route !== 'รวมทุกสาย') routeSet.add(t.route);
+        });
+      });
+      const sortedRoutes = Array.from(routeSet).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      routeSel.innerHTML = `<option value="ALL">ทุกสายรถ (${sortedRoutes.length} สายที่พบ)</option>`;
+      sortedRoutes.forEach(rt => {
+        const opt = document.createElement('option');
+        opt.value = rt;
+        opt.textContent = `สาย ${rt}`;
+        routeSel.appendChild(opt);
+      });
+      if ([...routeSel.options].some(o => o.value === prevRoute)) {
+        routeSel.value = prevRoute;
+      }
+    }
+
+    function renderSavedDatesChips() {
+      const container = document.getElementById('savedDatesList');
+      const activeDate = document.getElementById('filterDateSelect').value;
+      if (allDailyRecords.length === 0) {
+        container.innerHTML = '<span class="text-xs text-slate-400">ยังไม่มีข้อมูลที่บันทึกไว้</span>';
+        return;
+      }
+      container.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition ${
+        activeDate === 'ALL'
+          ? 'bg-slate-900 text-white border-slate-900'
+          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+      }`;
+      allBtn.textContent = `ทุกวันที่บันทึก (${allDailyRecords.length} วัน)`;
+      allBtn.onclick = () => {
+        document.getElementById('filterDateSelect').value = 'ALL';
+        renderDashboard();
+      };
+      container.appendChild(allBtn);
+
+      allDailyRecords.forEach(rec => {
+        const wrap = document.createElement('div');
+        wrap.className = `inline-flex items-center rounded-full border text-xs overflow-hidden ${
+          activeDate === rec.date
+            ? 'bg-blue-600 text-white border-blue-600'
+            : 'bg-white text-slate-700 border-slate-300'
+        }`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 font-medium cursor-pointer';
+        btn.textContent = `${rec.date} (${rec.tripsCount} เที่ยว)`;
+        btn.onclick = () => {
+          document.getElementById('filterDateSelect').value = rec.date;
+          renderDashboard();
+        };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = `ลบข้อมูลวันที่ ${rec.date}`;
+        delBtn.className = `px-2 py-1.5 cursor-pointer hover:bg-rose-600 hover:text-white transition ${
+          activeDate === rec.date ? 'text-blue-100' : 'text-slate-400'
+        }`;
+        delBtn.innerHTML = '&times;';
+        delBtn.onclick = async (e) => {
+          e.stopPropagation();
+          await deleteRecordFromDB(rec.date);
+          allDailyRecords = await getAllRecordsFromDB();
+          refreshFilterOptions();
+          renderDashboard();
+          showToast(`ลบข้อมูลวันที่ ${rec.date} ออกจากฐานข้อมูลสะสมแล้ว`, 'info');
+        };
+
+        wrap.appendChild(btn);
+        wrap.appendChild(delBtn);
+        container.appendChild(wrap);
+      });
+    }
+
+    function renderDashboard() {
+      refreshFilterOptions();
+      renderSavedDatesChips();
+
+      const { sourceRecords, trips } = getFilteredTrips();
+      const coachesAll = aggregateCoaches(trips);
+      const routesSummary = aggregateRoutes(trips);
+      const perfFilter = document.getElementById('filterPerfSelect').value;
+
+      const coachesFiltered = coachesAll.filter(c => {
+        if (perfFilter === 'HIGH') return c.rate >= 80;
+        if (perfFilter === 'MID') return c.rate >= 50 && c.rate < 80;
+        if (perfFilter === 'LOW') return c.rate < 50;
         return true;
       });
 
-      // Sorting
-      list.sort((a, b) => {
-        if (sortBy === 'PCT_ASC') return a.pct - b.pct || b.missingRounds - a.missingRounds;
-        if (sortBy === 'MISSING_DESC') return b.missingRounds - a.missingRounds || a.pct - b.pct;
-        if (sortBy === 'TRIPS_DESC') return b.tripCount - a.tripCount || b.pct - a.pct;
-        if (sortBy === 'CODE_ASC') return a.coachCode.localeCompare(b.coachCode, undefined, { numeric: true });
-        // Default PCT_DESC
-        return b.pct - a.pct || b.doneRounds - a.doneRounds || b.tripCount - a.tripCount;
-      });
+      const totalTarget = coachesAll.reduce((s, c) => s + c.target, 0);
+      const totalDone = coachesAll.reduce((s, c) => s + c.done, 0);
+      const avgRate = totalTarget > 0 ? (totalDone / totalTarget) * 100 : 0;
+      const lowPerfCount = coachesAll.filter(c => c.rate < 50).length;
 
-      if (list.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="11" class="py-12 text-center text-slate-400">
-              <div class="flex flex-col items-center justify-center gap-2">
-                <i data-lucide="user-x" class="w-8 h-8 text-slate-300"></i>
-                <p class="text-sm font-semibold">ไม่พบรายชื่อพนักงานต้อนรับที่ตรงกับเงื่อนไขการค้นหา</p>
-              </div>
-            </td>
-          </tr>
-        `;
-        lucide.createIcons();
-        return;
-      }
+      document.getElementById('storageStatusBadge').textContent =
+        `บันทึกแล้ว ${allDailyRecords.length} วัน | ข้อมูลสะสม ${allDailyRecords.reduce((s, r) => s + r.tripsCount, 0)} เที่ยว`;
+      document.getElementById('kpiDaysCount').textContent = `${sourceRecords.length} วัน`;
+      document.getElementById('kpiDaysRange').textContent =
+        sourceRecords.length > 0 ? `${sourceRecords[0].date} ถึง ${sourceRecords[sourceRecords.length - 1].date}` : '-';
+      document.getElementById('kpiRoutesCount').textContent = `${routesSummary.length} สาย`;
+      document.getElementById('kpiRoutesSub').textContent =
+        routesSummary.length > 0 ? routesSummary.map(r => `สาย ${r.route}`).join(', ') : 'ดึงอัตโนมัติจากข้อมูล';
+      document.getElementById('kpiCoachesCount').textContent = `${coachesAll.length} คน`;
+      document.getElementById('kpiTripsTotal').textContent = `รวม ${trips.length} เที่ยวเดี่ยว`;
+      document.getElementById('kpiRoundsRatio').textContent = `${totalDone} / ${totalTarget}`;
+      document.getElementById('kpiAvgRate').textContent = `${avgRate.toFixed(1)}%`;
+      document.getElementById('kpiLowPerfCount').textContent = `ต้องปรับปรุง (<50%): ${lowPerfCount} คน`;
+      document.getElementById('tableCountBadge').textContent = `แสดง ${coachesFiltered.length} คน`;
+      document.getElementById('routeTableBadge').textContent = `${routesSummary.length} สายรถ`;
 
-      list.forEach((coach, idx) => {
-        const barColor = coach.pct >= 80 ? 'bg-emerald-500' : (coach.pct >= 50 ? 'bg-amber-400' : 'bg-rose-500');
-        const pctTextColor = coach.pct >= 80 ? 'text-emerald-700' : (coach.pct >= 50 ? 'text-amber-700' : 'text-rose-700');
-
-        let evalBadge = '';
-        if (coach.pct === 100) {
-          evalBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">ดีเยี่ยม</span>';
-        } else if (coach.pct >= 80) {
-          evalBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200">ผ่านเกณฑ์</span>';
-        } else if (coach.pct >= 50) {
-          evalBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">ต้องติดตาม</span>';
-        } else {
-          evalBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">โค้ชชิ่งเร่งด่วน</span>';
-        }
-
-        const routesBadges = coach.routeList.length > 0
-          ? coach.routeList.map(r => `<span class="inline-block bg-blue-50 text-blue-900 border border-blue-200 text-[11px] font-bold px-2 py-0.5 rounded-md">สาย ${r}</span>`).join(' ')
-          : '<span class="text-xs text-slate-400">-</span>';
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-blue-50/50 transition';
-        tr.innerHTML = `
-          <td class="py-3 px-3 text-center">
-            <span class="w-6 h-6 rounded-full ${idx < 3 ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-700'} font-bold text-xs inline-flex items-center justify-center">
-              ${idx + 1}
-            </span>
-          </td>
-          <td class="py-3 px-3 whitespace-nowrap font-bold text-blue-900 text-xs sm:text-sm">
-            ${coach.coachCode}
-          </td>
-          <td class="py-3 px-3">
-            <button type="button" onclick="openCoachDetailModal('${encodeURIComponent(coach.coachKey)}')" class="text-left group cursor-pointer">
-              <div class="font-bold text-slate-900 group-hover:text-blue-700 group-hover:underline text-xs sm:text-sm flex items-center gap-1">
-                <span>${coach.coachName}</span>
-                <i data-lucide="external-link" class="w-3 h-3 opacity-0 group-hover:opacity-100 text-blue-600 transition"></i>
-              </div>
-              ${coach.coachPhone ? `<div class="text-[11px] text-slate-400">โทร: ${coach.coachPhone}</div>` : ''}
-            </button>
-          </td>
-          <td class="py-3 px-3">
-            <div class="flex flex-wrap gap-1">${routesBadges}</div>
-          </td>
-          <td class="py-3 px-3 text-center font-semibold text-slate-700 text-xs sm:text-sm">
-            ${coach.daysCount} วัน
-          </td>
-          <td class="py-3 px-3 text-center font-bold text-slate-800 text-xs sm:text-sm">
-            ${coach.tripCount} เที่ยว
-          </td>
-          <td class="py-3 px-3 text-center font-semibold text-slate-700 text-xs sm:text-sm">
-            ${coach.targetRounds}
-          </td>
-          <td class="py-3 px-3 text-center font-bold text-emerald-700 text-xs sm:text-sm">
-            ${coach.doneRounds}
-          </td>
-          <td class="py-3 px-3 text-center font-bold ${coach.missingRounds > 0 ? 'text-rose-600' : 'text-slate-400'} text-xs sm:text-sm">
-            ${coach.missingRounds}
-          </td>
-          <td class="py-3 px-3">
-            <div class="flex items-center gap-2">
-              <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                <div class="${barColor} h-2.5 rounded-full transition-all duration-500" style="width: ${coach.pct}%"></div>
-              </div>
-              <span class="text-xs font-bold ${pctTextColor} w-10 text-right">${coach.pct}%</span>
-            </div>
-          </td>
-          <td class="py-3 px-3 text-center whitespace-nowrap">
-            ${evalBadge}
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      lucide.createIcons();
-    }
-
-    // =========================================================================
-    // COACH DRILL-DOWN MODAL
-    // =========================================================================
-    function openCoachDetailModal(encodedKey) {
-      const coachKey = decodeURIComponent(encodedKey);
-      const coach = currentAggregatedCoaches.find(c => c.coachKey === coachKey);
-      if (!coach) return;
-
-      document.getElementById('modalCoachCode').textContent = `รหัส ${coach.coachCode}`;
-      document.getElementById('modalCoachName').textContent = coach.coachName;
-      document.getElementById('modalCoachPhone').textContent = coach.coachPhone ? `(โทร: ${coach.coachPhone})` : '';
-      document.getElementById('modalCoachSubStats').textContent =
-        `ปฏิบัติงาน ${coach.daysCount} วัน | เที่ยวเดี่ยวสะสม ${coach.tripCount} เที่ยว | ทำได้ ${coach.doneRounds}/${coach.targetRounds} รอบ (${coach.pct}%)`;
-
-      const tbody = document.getElementById('modalCoachTripsBody');
-      tbody.innerHTML = '';
-
-      const trips = [...coach.tripsDetail].sort((a, b) => b.date.localeCompare(a.date) || a.tripTime.localeCompare(b.tripTime));
-
-      if (trips.length === 0) {
-        document.getElementById('modalNoTripNotice').classList.remove('hidden');
-        tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400">ไม่มีรายละเอียดรายเที่ยวในชุดข้อมูลที่นำเข้า</td></tr>`;
+      // Render Coach Table
+      const tbody = document.getElementById('coachTableBody');
+      if (coachesFiltered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="py-10 text-center text-slate-400">ไม่พบข้อมูลโค้ชตามเงื่อนไขที่เลือก</td></tr>';
       } else {
-        document.getElementById('modalNoTripNotice').classList.add('hidden');
-
-        trips.forEach(t => {
-          const tripPct = t.targetRounds > 0 ? Math.round((t.doneRounds / t.targetRounds) * 100) : 0;
-          const badgeCls = tripPct === 100 ? 'bg-emerald-100 text-emerald-800' : (tripPct >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
-
-          const slotCells = HOUR_SLOTS.map(slot => {
-            const val = (t.slots && t.slots[slot]) ? t.slots[slot] : 'ไม่ต้องส่ง';
-            if (val === 'ไม่ต้องส่ง' || val === '-') {
-              return `<td class="py-2.5 px-2 text-center text-slate-400 bg-slate-50/70 text-xs">—</td>`;
-            }
-            if (val.includes('ขาดส่ง')) {
-              return `<td class="py-2.5 px-2 text-center bg-rose-50/50"><span class="inline-block text-[11px] font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded">ขาดส่ง</span></td>`;
-            }
-            return `<td class="py-2.5 px-2 text-center"><span class="inline-block text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">${val}</span></td>`;
-          }).join('');
-
+        tbody.innerHTML = '';
+        coachesFiltered.forEach((c, idx) => {
           const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50';
+          tr.className = 'hover:bg-slate-50 transition';
+          let badgeClass = 'bg-rose-100 text-rose-700';
+          let barClass = 'bg-rose-500';
+          if (c.rate >= 80) {
+            badgeClass = 'bg-emerald-100 text-emerald-700';
+            barClass = 'bg-emerald-500';
+          } else if (c.rate >= 50) {
+            badgeClass = 'bg-amber-100 text-amber-700';
+            barClass = 'bg-amber-500';
+          }
+
           tr.innerHTML = `
-            <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-700">${formatThaiDate(t.date)}</td>
-            <td class="py-2.5 px-3">
-              <span class="font-bold text-blue-950">สาย ${t.routeKey}</span>
-              <div class="text-[11px] text-slate-500">${t.fullRoute}</div>
+            <td class="py-3 px-3 font-semibold text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-600">${c.coachId}</td>
+            <td class="py-3 px-3 font-semibold text-blue-700 hover:underline cursor-pointer" data-coach-key="${encodeURIComponent(c.coachKey)}">${c.coachName}</td>
+            <td class="py-3 px-3 text-slate-600 text-xs">${c.coachPhone}</td>
+            <td class="py-3 px-3 text-xs text-slate-700">${c.routesList.length > 0 ? c.routesList.map(r => 'สาย ' + r).join(', ') : '-'}</td>
+            <td class="py-3 px-3 text-center">${c.daysCount}</td>
+            <td class="py-3 px-3 text-center">${c.tripsCount}</td>
+            <td class="py-3 px-3 text-center font-medium">${c.done} / ${c.target}</td>
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 bg-slate-200 rounded-full h-2 overflow-hidden">
+                  <div class="${barClass} h-2 rounded-full" style="width: ${Math.min(100, c.rate.toFixed(1))}%"></div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold ${badgeClass}">${c.rate.toFixed(1)}%</span>
+              </div>
             </td>
-            <td class="py-2.5 px-3 font-semibold text-slate-700">${t.busNo}</td>
-            <td class="py-2.5 px-3 font-bold text-amber-800">${t.tripTime} น.</td>
-            <td class="py-2.5 px-3 text-slate-700">${t.driverName}</td>
-            <td class="py-2.5 px-3 text-center">
-              <span class="inline-block font-bold text-xs px-2 py-0.5 rounded-full ${badgeCls}">${t.doneRounds}/${t.targetRounds} (${tripPct}%)</span>
+            <td class="py-3 px-3 text-center">
+              <button type="button" data-coach-key="${encodeURIComponent(c.coachKey)}" class="btn-detail px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-blue-700 text-xs font-semibold border border-slate-200 cursor-pointer">
+                ดูประวัติ
+              </button>
             </td>
-            ${slotCells}
           `;
           tbody.appendChild(tr);
         });
+
+        tbody.querySelectorAll('[data-coach-key]').forEach(el => {
+          el.addEventListener('click', () => {
+            const key = decodeURIComponent(el.getAttribute('data-coach-key'));
+            const found = coachesAll.find(item => item.coachKey === key);
+            if (found) openCoachModal(found);
+          });
+        });
       }
 
-      document.getElementById('coachDetailModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeCoachModal() {
-      document.getElementById('coachDetailModal').classList.add('hidden');
-    }
-
-    // =========================================================================
-    // TAB 2: HOURLY & ROUTE ANALYTICS (CHART.JS)
-    // =========================================================================
-    function renderAnalyticsCharts() {
-      // 1. Hourly Compliance Calculation from currentFilteredTrips
-      const hourStats = HOUR_SLOTS.map(slot => {
-        let required = 0;
-        let done = 0;
-
-        currentFilteredTrips.forEach(t => {
-          const val = t.slots ? t.slots[slot] : 'ไม่ต้องส่ง';
-          if (val && val !== 'ไม่ต้องส่ง' && val !== '-') {
-            required += 1;
-            if (!val.includes('ขาดส่ง')) {
-              done += 1;
-            }
-          }
+      // Render Dynamic Routes Table
+      const rBody = document.getElementById('routeTableBody');
+      if (routesSummary.length === 0) {
+        rBody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">ยังไม่มีข้อมูลสายรถ</td></tr>';
+      } else {
+        rBody.innerHTML = '';
+        routesSummary.forEach(rt => {
+          const rRow = document.createElement('tr');
+          rRow.className = 'hover:bg-slate-50';
+          const rateColor = rt.rate >= 80 ? 'text-emerald-600' : rt.rate >= 50 ? 'text-amber-600' : 'text-rose-600';
+          rRow.innerHTML = `
+            <td class="py-2.5 px-3 font-bold text-slate-800">สาย ${rt.route}</td>
+            <td class="py-2.5 px-3 text-slate-600">${rt.fullRoute}</td>
+            <td class="py-2.5 px-3 text-center">${rt.driveHours ? rt.driveHours + ' ชม.' : '-'}</td>
+            <td class="py-2.5 px-3 text-center">${rt.tripsCount}</td>
+            <td class="py-2.5 px-3 text-center font-medium">${rt.done} / ${rt.target}</td>
+            <td class="py-2.5 px-3 text-center font-bold ${rateColor}">${rt.rate.toFixed(1)}%</td>
+          `;
+          rBody.appendChild(rRow);
         });
+      }
 
-        const pct = required > 0 ? Math.round((done / required) * 100) : 0;
-        return { slot, required, done, pct };
+      renderCharts(trips, routesSummary);
+    }
+
+    function renderCharts(trips, routesSummary) {
+      const hourDone = {};
+      const hourTarget = {};
+      ALL_HOURS.forEach(h => {
+        hourDone[h] = 0;
+        hourTarget[h] = 0;
       });
 
-      // Render mini stat boxes below hourly chart
-      const miniBox = document.getElementById('hourlyStatsTableMini');
-      miniBox.innerHTML = hourStats.map(h => `
-        <div class="bg-white rounded-xl p-2 border border-slate-200">
-          <div class="font-bold text-blue-950">${h.slot}</div>
-          <div class="text-sm font-bold ${h.pct >= 80 ? 'text-emerald-600' : (h.pct >= 50 ? 'text-amber-600' : 'text-rose-600')}">${h.pct}%</div>
-          <div class="text-[10px] text-slate-400">${h.done}/${h.required}</div>
-        </div>
-      `).join('');
+      trips.forEach(t => {
+        const hs = t.hourStatus || {};
+        Object.keys(hs).forEach(h => {
+          if (!ALL_HOURS.includes(h)) return;
+          const val = String(hs[h] || '');
+          // Match both explicit status words ("ส่งแล้ว") and time-stamped cells from Compare.html e.g. "00:04 (ผ้าเย็น)"
+          const isMissing = val.includes('ขาดส่ง') || val.includes('ไม่ครบ');
+          const isNotRequired = !val || val === '-' || val.includes('ไม่ต้องส่ง');
+          if (isNotRequired) return;
+          if (isMissing) {
+            hourTarget[h] += 1;
+          } else {
+            hourDone[h] += 1;
+            hourTarget[h] += 1;
+          }
+        });
+      });
 
-      const ctxHourly = document.getElementById('hourlyChartCanvas').getContext('2d');
+      const activeHours = ALL_HOURS.filter(
+        h => hourTarget[h] > 0 || hourDone[h] > 0 || ['ชม.4', 'ชม.5', 'ชม.6', 'ชม.7', 'ชม.8'].includes(h)
+      );
+
+      const hCtx = document.getElementById('hourlyChartCanvas').getContext('2d');
       if (hourlyChartInstance) hourlyChartInstance.destroy();
-
-      hourlyChartInstance = new Chart(ctxHourly, {
+      hourlyChartInstance = new Chart(hCtx, {
         type: 'bar',
         data: {
-          labels: ['ชม.4 (ผ้าเย็น)', 'ชม.5 (พูดคุย)', 'ชม.6 (ผ้าเย็น)', 'ชม.7 (พูดคุย)', 'ชม.8 (ผ้าเย็น)'],
-          datasets: [{
-            label: '% ความสำเร็จการส่งรายงาน',
-            data: hourStats.map(h => h.pct),
-            backgroundColor: hourStats.map(h => h.pct >= 80 ? '#10b981' : (h.pct >= 50 ? '#f59e0b' : '#ef4444')),
-            borderRadius: 8,
-            maxBarThickness: 48
-          }]
+          labels: activeHours,
+          datasets: [
+            {
+              label: 'ส่งสำเร็จ (รอบ)',
+              data: activeHours.map(h => hourDone[h]),
+              backgroundColor: '#10b981',
+              borderRadius: 6
+            },
+            {
+              label: 'รอบเป้าหมายทั้งหมด',
+              data: activeHours.map(h => hourTarget[h]),
+              backgroundColor: '#cbd5e1',
+              borderRadius: 6
+            }
+          ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: {
-            y: {
-              beginAtZero: true,
-              max: 100,
-              ticks: { callback: val => val + '%' }
-            }
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => {
-                  const item = hourStats[ctx.dataIndex];
-                  return `สำเร็จ ${item.pct}% (${item.done} จาก ${item.required} เที่ยว)`;
-                }
-              }
-            }
-          }
+          plugins: { legend: { position: 'top' } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
         }
       });
 
-      // 2. Route Compliance Calculation across 11 Target Routes
-      const routeKeys = Object.keys(ROUTE_NAMES);
-      const routeStats = routeKeys.map(code => {
-        const tripsOfRoute = currentFilteredTrips.filter(t => t.routeKey === code);
-        const target = tripsOfRoute.reduce((s, t) => s + (t.targetRounds || 0), 0);
-        const done = tripsOfRoute.reduce((s, t) => s + (t.doneRounds || 0), 0);
-        const pct = target > 0 ? Math.round((done / target) * 100) : 0;
-        return { code, target, done, pct, tripCount: tripsOfRoute.length };
-      });
-
-      const ctxRoute = document.getElementById('routeChartCanvas').getContext('2d');
+      const rCtx = document.getElementById('routeChartCanvas').getContext('2d');
       if (routeChartInstance) routeChartInstance.destroy();
-
-      routeChartInstance = new Chart(ctxRoute, {
+      routeChartInstance = new Chart(rCtx, {
         type: 'bar',
         data: {
-          labels: routeStats.map(r => `สาย ${r.code}`),
+          labels: routesSummary.map(r => `สาย ${r.route}`),
           datasets: [{
             label: '% ความสำเร็จสะสม',
-            data: routeStats.map(r => r.pct),
-            backgroundColor: routeStats.map(r => r.tripCount === 0 ? '#cbd5e1' : (r.pct >= 80 ? '#0284c7' : (r.pct >= 50 ? '#f59e0b' : '#ef4444'))),
+            data: routesSummary.map(r => Number(r.rate.toFixed(1))),
+            backgroundColor: routesSummary.map(r => r.rate >= 80 ? '#10b981' : r.rate >= 50 ? '#f59e0b' : '#ef4444'),
             borderRadius: 6
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: {
-            y: {
-              beginAtZero: true,
-              max: 100,
-              ticks: { callback: val => val + '%' }
-            }
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => {
-                  const item = routeStats[ctx.dataIndex];
-                  if (item.tripCount === 0) return 'ไม่มีข้อมูลเที่ยวเดี่ยวในช่วงเวลานี้';
-                  return `สำเร็จ ${item.pct}% (${item.done}/${item.target} รอบ | ${item.tripCount} เที่ยว)`;
-                }
-              }
-            }
-          }
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } }
         }
       });
     }
 
     // =========================================================================
-    // TAB 3: DAILY IMPORT HISTORY TABLE
+    // COACH DRILL-DOWN MODAL
     // =========================================================================
-    function renderImportHistoryTable() {
-      const tbody = document.getElementById('importHistoryBody');
-      tbody.innerHTML = '';
+    function openCoachModal(coach) {
+      document.getElementById('modalCoachTitle').textContent = `${coach.coachName} (รหัส: ${coach.coachId})`;
+      document.getElementById('modalCoachSubtitle').textContent =
+        `เบอร์โทร: ${coach.coachPhone} | วิ่ง ${coach.daysCount} วัน | รวม ${coach.tripsCount} เที่ยวเดี่ยว | ทำได้ ${coach.done}/${coach.target} รอบ (${coach.rate.toFixed(1)}%)`;
 
-      const dates = Object.keys(database.days).sort().reverse();
-      document.getElementById('historyTotalDaysBadge').textContent = `รวม ${dates.length} วัน`;
+      const body = document.getElementById('modalCoachBody');
+      const rowsHtml = coach.trips
+        .sort((a, b) => a.date.localeCompare(b.date) || a.tripTime.localeCompare(b.tripTime))
+        .map(t => {
+          const hs = t.hourStatus || {};
+          const hourBadges = Object.entries(hs)
+            .filter(([_, v]) => v && v !== '-' && !v.includes('ไม่ต้องส่ง'))
+            .map(([h, v]) => {
+              const isMissing = v.includes('ขาดส่ง') || v.includes('ไม่ครบ');
+              const cls = !isMissing ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+              return `<span class="inline-block px-2 py-0.5 rounded text-xs font-medium ${cls} mr-1 mb-1">${h}: ${v}</span>`;
+            }).join('');
 
-      dates.forEach(d => {
-        const rec = database.days[d];
-        const trips = rec.trips || [];
-        const summaries = rec.coachSummaries || [];
+          const tRate = t.target > 0 ? ((t.done / t.target) * 100).toFixed(0) + '%' : '-';
+          return `
+            <tr class="border-b border-slate-100">
+              <td class="py-2.5 px-3 whitespace-nowrap font-medium">${t.date}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">สาย ${t.route} <span class="text-xs text-slate-400">(${t.fullRoute})</span></td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${t.tripTime}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap font-semibold">${t.done}/${t.target} (${tRate})</td>
+              <td class="py-2.5 px-3">${hourBadges || '<span class="text-xs text-slate-400">ไม่มีรายละเอียดรายชั่วโมง</span>'}</td>
+            </tr>
+          `;
+        }).join('');
 
-        let coachCount = 0;
-        let tripCount = 0;
-        let target = 0;
-        let done = 0;
+      body.innerHTML = `
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="py-2.5 px-3">วันที่</th>
+                <th class="py-2.5 px-3">สายรถ</th>
+                <th class="py-2.5 px-3">เที่ยวเวลา</th>
+                <th class="py-2.5 px-3">ผลรอบ</th>
+                <th class="py-2.5 px-3">สถานะรายชั่วโมง</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
 
-        if (trips.length > 0) {
-          coachCount = new Set(trips.map(t => t.coachKey)).size;
-          tripCount = trips.length;
-          target = trips.reduce((s, t) => s + (t.targetRounds || 0), 0);
-          done = trips.reduce((s, t) => s + (t.doneRounds || 0), 0);
-        } else {
-          coachCount = summaries.length;
-          tripCount = summaries.reduce((s, c) => s + (c.tripCount || 0), 0);
-          target = summaries.reduce((s, c) => s + (c.targetRounds || 0), 0);
-          done = summaries.reduce((s, c) => s + (c.doneRounds || 0), 0);
+      const modal = document.getElementById('coachModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // =========================================================================
+    // IMPORT & EXPORT HANDLERS
+    // =========================================================================
+    function handleFileSelected(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const defaultDate = extractDateFromFilename(file.name);
+          const record = parseWorkbookToDailyRecord(workbook, file.name, defaultDate);
+          pendingImportPayload = { workbook, fileName: file.name, record };
+
+          document.getElementById('pendingFileName').textContent = file.name;
+          document.getElementById('pendingDateInput').value = defaultDate;
+          const uniqueCoaches = new Set(record.trips.map(t => t.coachKey)).size;
+          const routeList = Array.from(
+            new Set(record.trips.map(t => t.route).filter(r => r && r !== 'รวมทุกสาย'))
+          ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+          document.getElementById('pendingSummaryText').textContent =
+            `อ่านข้อมูลได้ ${record.trips.length} เที่ยว | โค้ช ${uniqueCoaches} คน | พบ ${routeList.length} สายรถ (${routeList.map(r => 'สาย ' + r).join(', ') || '-'})`;
+          document.getElementById('pendingImportBox').classList.remove('hidden');
+        } catch (err) {
+          showToast('ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบว่าเป็นไฟล์ .xlsx หรือ .xls ที่ถูกต้อง', 'error');
         }
-
-        const pct = target > 0 ? Math.round((done / target) * 100) : 0;
-        const badgeCls = pct >= 80 ? 'bg-emerald-100 text-emerald-800' : (pct >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50';
-        tr.innerHTML = `
-          <td class="py-3 px-4 font-bold text-blue-950 whitespace-nowrap">${formatThaiDate(d)} <span class="text-xs font-normal text-slate-400">(${d})</span></td>
-          <td class="py-3 px-4 text-xs text-slate-600">${rec.fileName || '-'}</td>
-          <td class="py-3 px-4 text-center font-semibold text-slate-700">${coachCount} คน</td>
-          <td class="py-3 px-4 text-center font-semibold text-slate-700">${tripCount} เที่ยว</td>
-          <td class="py-3 px-4 text-center font-semibold text-slate-700">${done} / ${target}</td>
-          <td class="py-3 px-4 text-center">
-            <span class="inline-block font-bold text-xs px-2.5 py-0.5 rounded-full ${badgeCls}">${pct}%</span>
-          </td>
-          <td class="py-3 px-4 text-right">
-            <button type="button" onclick="promptDeleteDate('${d}')" class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition cursor-pointer">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              <span>ลบวันนี้</span>
-            </button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      lucide.createIcons();
+      };
+      reader.readAsArrayBuffer(file);
     }
 
-    function promptDeleteDate(dateStr) {
-      pendingDeleteDate = dateStr;
-      document.getElementById('delModalDateLabel').textContent = `วันที่ ${formatThaiDate(dateStr)} (${dateStr})`;
-      document.getElementById('deleteConfirmModal').classList.remove('hidden');
-    }
+    async function commitPendingImport(forceOverwrite = false) {
+      if (!pendingImportPayload) return;
+      const chosenDate = document.getElementById('pendingDateInput').value || pendingImportPayload.record.date;
+      const record = parseWorkbookToDailyRecord(pendingImportPayload.workbook, pendingImportPayload.fileName, chosenDate);
 
-    // =========================================================================
-    // EXPORT CUMULATIVE KPI REPORT TO EXCEL (.xlsx)
-    // =========================================================================
-    function exportCumulativeExcel() {
-      if (currentAggregatedCoaches.length === 0) {
-        showToast('ไม่มีข้อมูลสถิติสะสมสำหรับส่งออก กรุณานำเข้าข้อมูลก่อน', 'error');
+      const exists = allDailyRecords.some(r => r.date === record.date);
+      if (exists && !forceOverwrite) {
+        document.getElementById('dupDateMessage').textContent =
+          `วันที่ ${record.date} มีข้อมูลอยู่ในฐานข้อมูลสะสมแล้ว คุณต้องการเขียนทับข้อมูลของวันที่นี้หรือข้าม?`;
+        const dupModal = document.getElementById('dupDateModal');
+        dupModal.classList.remove('hidden');
+        dupModal.classList.add('flex');
         return;
       }
 
-      const sortedCoaches = [...currentAggregatedCoaches].sort((a, b) => b.pct - a.pct || b.doneRounds - a.doneRounds);
+      await putRecordToDB(record);
+      allDailyRecords = await getAllRecordsFromDB();
+      pendingImportPayload = null;
+      document.getElementById('pendingImportBox').classList.add('hidden');
+      document.getElementById('excelFileInput').value = '';
+      document.getElementById('filterDateSelect').value = record.date;
+      renderDashboard();
+      showToast(`บันทึกข้อมูลวันที่ ${record.date} (${record.tripsCount} เที่ยว) เข้าฐานข้อมูลสะสมเรียบร้อยแล้ว`, 'success');
+    }
 
-      const coachExportRows = sortedCoaches.map((c, idx) => {
-        let statusLabel = 'ต้องโค้ชชิ่งเร่งด่วน (<50%)';
-        if (c.pct === 100) statusLabel = 'ดีเยี่ยม (100%)';
-        else if (c.pct >= 80) statusLabel = 'ผ่านเกณฑ์ (80-99%)';
-        else if (c.pct >= 50) statusLabel = 'ต้องติดตาม (50-79%)';
-
-        return {
-          'อันดับ': idx + 1,
-          'รหัสโค้ช': c.coachCode,
-          'ชื่อ-นามสกุล': c.coachName,
-          'เบอร์โทรศัพท์': c.coachPhone || '-',
-          'สายรถที่วิ่งประจำ': c.routeList.map(r => `สาย ${r}`).join(', ') || '-',
-          'จำนวนวันที่ปฏิบัติงาน': c.daysCount,
-          'จำนวนเที่ยวเดี่ยวสะสม': c.tripCount,
-          'เป้าหมายสะสม (รอบ)': c.targetRounds,
-          'ส่งจริงสะสม (รอบ)': c.doneRounds,
-          'ขาดส่งสะสม (รอบ)': c.missingRounds,
-          'ความสำเร็จสะสม (%)': `${c.pct}%`,
-          'ผลการประเมิน': statusLabel
-        };
-      });
-
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(coachExportRows), 'สรุปสถิติสะสมรายโค้ช');
-
-      // Sheet 2: All Trips Detail in Selected Range
-      if (currentFilteredTrips.length > 0) {
-        const tripExportRows = currentFilteredTrips.map(t => ({
-          'วันที่': t.date,
-          'สายหลัก': t.routeKey,
-          'เส้นทางเต็ม': t.fullRoute,
-          'เบอร์รถ': t.busNo,
-          'เที่ยวเวลา': t.tripTime,
-          'รหัสโค้ช': t.coachCode,
-          'ชื่อโค้ช': t.coachName,
-          'พขร. (เที่ยวเดี่ยว)': t.driverName,
-          'เป้าหมาย (รอบ)': t.targetRounds,
-          'ทำได้ (รอบ)': t.doneRounds,
-          'ชม.4 (ผ้าเย็น)': t.slots?.['ชม.4'] || '-',
-          'ชม.5 (พูดคุย)': t.slots?.['ชม.5'] || '-',
-          'ชม.6 (ผ้าเย็น)': t.slots?.['ชม.6'] || '-',
-          'ชม.7 (พูดคุย)': t.slots?.['ชม.7'] || '-',
-          'ชม.8 (ผ้าเย็น)': t.slots?.['ชม.8'] || '-'
-        }));
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tripExportRows), 'ประวัติเที่ยวเดี่ยวสะสม');
+    function exportCumulativeSummaryXlsx() {
+      const { sourceRecords, trips } = getFilteredTrips();
+      if (trips.length === 0) {
+        showToast('ไม่มีข้อมูลสำหรับส่งออก กรุณานำเข้าข้อมูลหรือโหลดข้อมูลตัวอย่างก่อน', 'error');
+        return;
       }
 
-      const today = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(wb, `รายงานสถิติสะสม_KPI_โค้ช_${today}.xlsx`);
-      showToast('ส่งออกไฟล์ Excel รายงานสถิติสะสมรายโค้ชเรียบร้อยแล้ว', 'success');
+      const coaches = aggregateCoaches(trips);
+      const routes = aggregateRoutes(trips);
+
+      const coachRows = coaches.map((c, idx) => ({
+        'ลำดับ': idx + 1,
+        'รหัสโค้ช': c.coachId,
+        'ชื่อ-นามสกุล โค้ช': c.coachName,
+        'เบอร์โทร': c.coachPhone,
+        'สายรถที่วิ่ง': c.routesList.join(', '),
+        'จำนวนวันที่วิ่ง': c.daysCount,
+        'จำนวนเที่ยวเดี่ยว': c.tripsCount,
+        'รอบเป้าหมาย': c.target,
+        'รอบที่ทำได้': c.done,
+        '% ความสำเร็จ': Number(c.rate.toFixed(2))
+      }));
+
+      const routeRows = routes.map(r => ({
+        'สายหลัก': r.route,
+        'เส้นทาง': r.fullRoute,
+        'ชั่วโมงวิ่ง (ชม.)': r.driveHours,
+        'จำนวนเที่ยวเดี่ยว': r.tripsCount,
+        'รอบเป้าหมาย': r.target,
+        'รอบที่ทำได้': r.done,
+        '% ความสำเร็จ': Number(r.rate.toFixed(2))
+      }));
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(coachRows), 'สถิติสะสมรายโค้ช');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(routeRows), 'สถิติสะสมรายสายรถ');
+
+      const label = sourceRecords.length === 1 ? sourceRecords[0].date : 'สะสมทั้งหมด';
+      XLSX.writeFile(wb, `สถิติ_KPI_โค้ช_${label}.xlsx`);
+      showToast(`ส่งออกไฟล์ สถิติ_KPI_โค้ช_${label}.xlsx เรียบร้อยแล้ว`, 'success');
     }
+
+    // =========================================================================
+    // INITIALIZATION & EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      db = await openDB();
+      allDailyRecords = await getAllRecordsFromDB();
+      renderDashboard();
+
+      document.getElementById('btnCloseToast').addEventListener('click', hideToast);
+
+      const fileInput = document.getElementById('excelFileInput');
+      const dropZone = document.getElementById('dropZone');
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handleFileSelected(e.target.files[0]);
+      });
+
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-blue-600', 'bg-blue-100/60');
+      });
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-blue-600', 'bg-blue-100/60');
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-blue-600', 'bg-blue-100/60');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFileSelected(e.dataTransfer.files[0]);
+        }
+      });
+
+      document.getElementById('btnConfirmImport').addEventListener('click', () => commitPendingImport(false));
+      document.getElementById('btnCancelImport').addEventListener('click', () => {
+        pendingImportPayload = null;
+        document.getElementById('pendingImportBox').classList.add('hidden');
+        fileInput.value = '';
+      });
+
+      document.getElementById('btnDupSkip').addEventListener('click', () => {
+        document.getElementById('dupDateModal').classList.add('hidden');
+        document.getElementById('dupDateModal').classList.remove('flex');
+        pendingImportPayload = null;
+        document.getElementById('pendingImportBox').classList.add('hidden');
+      });
+
+      document.getElementById('btnDupOverwrite').addEventListener('click', async () => {
+        document.getElementById('dupDateModal').classList.add('hidden');
+        document.getElementById('dupDateModal').classList.remove('flex');
+        await commitPendingImport(true);
+      });
+
+      document.getElementById('btnLoadSample').addEventListener('click', async () => {
+        const sample = buildSampleDailyRecord();
+        await putRecordToDB(sample);
+        allDailyRecords = await getAllRecordsFromDB();
+        document.getElementById('filterDateSelect').value = sample.date;
+        renderDashboard();
+        showToast('โหลดข้อมูลตัวอย่างวันที่ 2026-11-28 (รวมสายเพิ่มเติม 99 และ 936) เรียบร้อยแล้ว', 'success');
+      });
+
+      document.getElementById('btnBackupJson').addEventListener('click', () => {
+        if (allDailyRecords.length === 0) {
+          showToast('ยังไม่มีข้อมูลสำหรับสำรองไฟล์', 'error');
+          return;
+        }
+        const blob = new Blob(
+          [JSON.stringify({ exportedAt: new Date().toISOString(), records: allDailyRecords }, null, 2)],
+          { type: 'application/json' }
+        );
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ฐานข้อมูล_KPI_โค้ช_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`สำรองฐานข้อมูล (${allDailyRecords.length} วัน) เป็นไฟล์ .json เรียบร้อยแล้ว`, 'success');
+      });
+
+      document.getElementById('restoreJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const recs = Array.isArray(parsed) ? parsed : (parsed.records || []);
+            for (const r of recs) {
+              if (r && r.date) await putRecordToDB(r);
+            }
+            allDailyRecords = await getAllRecordsFromDB();
+            renderDashboard();
+            showToast(`กู้คืนข้อมูลสำเร็จ ${recs.length} วัน`, 'success');
+          } catch {
+            showToast('ไฟล์ .json ไม่ถูกต้อง', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnClearAllData').addEventListener('click', () => {
+        const modal = document.getElementById('clearAllModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      document.getElementById('btnCancelClearAll').addEventListener('click', () => {
+        const modal = document.getElementById('clearAllModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      document.getElementById('btnConfirmClearAll').addEventListener('click', async () => {
+        await clearAllRecordsInDB();
+        allDailyRecords = [];
+        const modal = document.getElementById('clearAllModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        renderDashboard();
+        showToast('ล้างข้อมูลสถิติสะสมทั้งหมดเรียบร้อยแล้ว', 'info');
+      });
+
+      ['filterDateSelect', 'filterRouteSelect', 'filterPerfSelect'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderDashboard);
+      });
+      document.getElementById('searchCoachInput').addEventListener('input', renderDashboard);
+      document.getElementById('btnExportSummaryXlsx').addEventListener('click', exportCumulativeSummaryXlsx);
+
+      document.getElementById('btnCloseModal').addEventListener('click', () => {
+        document.getElementById('coachModal').classList.add('hidden');
+        document.getElementById('coachModal').classList.remove('flex');
+      });
+    });
   </script>
 </body>
 </html>
