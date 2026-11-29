@@ -38,7 +38,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Top Navigation Switcher Bar (Works seamlessly between index.html and Compare.html) -->
+  <!-- Top Navigation Switcher Bar (Links seamlessly between kpi.html and Compare.html) -->
   <nav aria-label="สลับหน้าแอป" class="bg-slate-950 text-slate-200 px-4 py-2 border-b border-slate-800 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2 text-xs sm:text-sm">
       <div class="flex items-center gap-2 text-slate-400 text-xs">
@@ -46,13 +46,13 @@
         <span>นครชัยแอร์ • ระบบติดตามการดูแลพนักงานขับรถ</span>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-2">
-        <a href="Compare.html" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-blue-950 font-bold shadow-xs hover:bg-amber-300 transition flex items-center gap-1.5">
-          <i data-lucide="git-compare" class="w-3.5 h-3.5"></i>
-          <span>1. เทียบตารางเดินรถ &amp; KPI รายวัน</span>
+        <a href="kpi.html" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-200 font-semibold border border-slate-700 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="trending-up" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>← 1. สถิติสะสมโค้ช (kpi.html)</span>
         </a>
-        <a href="index.html" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-200 font-semibold border border-slate-700 hover:bg-slate-700 transition flex items-center gap-1.5">
-          <i data-lucide="trending-up" class="w-3.5 h-3.5 text-sky-400"></i>
-          <span>2. สถิติสะสมโค้ช (รายวัน/รายเดือน) →</span>
+        <a href="Compare.html" class="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold shadow-xs hover:bg-blue-500 transition flex items-center gap-1.5">
+          <i data-lucide="git-compare" class="w-3.5 h-3.5 text-amber-300"></i>
+          <span>2. เทียบตารางเดินรถ (Compare.html)</span>
         </a>
       </div>
     </div>
@@ -73,7 +73,7 @@
             </span>
           </h1>
           <p class="text-xs text-blue-200">
-            เทียบตารางเวลาเดินรถ (queue-time) กับรายงานกลุ่มไลน์ของโค้ช (Log) • ดึงทุกสายที่มี พขร. คนเดียวอัตโนมัติและเพิ่ม/แก้เองได้
+            เทียบตารางเดินรถกับรายงานกลุ่มไลน์ (Log) • บันทึกข้อมูลรายวันอัตโนมัติ &amp; ดึงทุกสายที่มี พขร. คนเดียว
           </p>
         </div>
       </div>
@@ -81,7 +81,7 @@
       <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
         <button id="btnToggleSettings" type="button" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">
           <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-300"></i>
-          <span id="btnSettingsLabel">ตั้งค่าชั่วโมงวิ่ง &amp; จัดการสายรถ</span>
+          <span id="btnSettingsLabel">ตั้งค่าชั่วโมงวิ่ง &amp; เพิ่มสายรถ</span>
         </button>
         <button id="btnLoadSample" type="button" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-blue-950 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow transition cursor-pointer">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -105,6 +105,55 @@
       </button>
     </div>
 
+    <!-- Daily Saved History & Backup Bar (IndexedDB Persistence) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-100 flex items-center justify-center shrink-0">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-blue-950 flex flex-wrap items-center gap-2">
+              <span>ประวัติข้อมูลที่บันทึกไว้รายวัน (เปิดดูย้อนหลังได้ไม่ต้องอัปโหลดซ้ำ)</span>
+              <span id="savedDaysCountBadge" class="text-xs font-bold bg-indigo-100 text-indigo-900 px-2.5 py-0.5 rounded-full">0 วัน</span>
+            </h2>
+            <p class="text-xs text-slate-500">
+              ข้อมูลถูกเก็บในเบราว์เซอร์อัตโนมัติแยกตามวันที่ (YYYY-MM-DD) • สามารถสำรองเป็นไฟล์ <code class="bg-slate-100 px-1 rounded">.json</code> เพื่อแชร์ให้เครื่องอื่นเปิดดูต่อได้
+            </p>
+          </div>
+        </div>
+
+        <!-- Daily Date Selector & JSON Backup/Restore Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5">
+            <label for="activeWorkDateInput" class="text-xs font-bold text-slate-600 whitespace-nowrap">วันที่ทำงาน:</label>
+            <input id="activeWorkDateInput" type="date" class="text-xs sm:text-sm font-bold text-blue-950 bg-transparent focus:outline-none" />
+          </div>
+
+          <button id="btnSaveTodayManual" type="button" class="flex items-center gap-1.5 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-xs transition cursor-pointer" title="บันทึกหรืออัปเดตข้อมูลของวันที่เลือก">
+            <i data-lucide="save" class="w-3.5 h-3.5 text-amber-300"></i>
+            <span>บันทึกข้อมูลวันนี้</span>
+          </button>
+
+          <button id="btnBackupDailyJson" type="button" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer" title="ดาวน์โหลดไฟล์สำรองข้อมูลทุกวันที่บันทึกไว้">
+            <i data-lucide="download-cloud" class="w-3.5 h-3.5 text-blue-700"></i>
+            <span>สำรองข้อมูล (.json)</span>
+          </button>
+
+          <label for="fileRestoreDailyJson" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer" title="นำเข้าไฟล์สำรองข้อมูลรายวัน .json">
+            <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-emerald-700"></i>
+            <span>กู้คืนข้อมูล (.json)</span>
+            <input id="fileRestoreDailyJson" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Saved Date Chips Switcher -->
+      <div id="savedDateChipsRow" class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+        <span class="text-xs text-slate-400">ยังไม่มีข้อมูลรายวันที่บันทึกไว้ — อัปโหลดไฟล์ด้านล่างเพื่อเริ่มบันทึกวันแรก</span>
+      </div>
+    </section>
+
     <!-- Collapsible Route & Driving Hours Management Panel -->
     <section id="settingsPanel" class="hidden bg-white rounded-2xl shadow-md border border-blue-200 p-5 space-y-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
@@ -114,14 +163,14 @@
             <span>จัดการสายรถและเกณฑ์ชั่วโมงวิ่ง (เริ่มตรวจตั้งแต่ ชม.4 ถึงชั่วโมงปลายทาง)</span>
           </h2>
           <p class="text-xs text-slate-500 mt-0.5">
-            ตัดเลขต่อท้าย <code class="bg-slate-100 px-1 rounded">-1</code>, <code class="bg-slate-100 px-1 rounded">-2</code> อัตโนมัติ (ยกเว้น <strong>34-2</strong> และ <strong>929-2</strong> ที่คงรหัสไว้) • ระบบดึงสายใหม่ที่พบในไฟล์ให้เอง และคุณสามารถเพิ่ม/แก้/เปิด-ปิดสายได้ตามต้องการ
+            ตัดเลขต่อท้าย <code class="bg-slate-100 px-1 rounded">-1</code>, <code class="bg-slate-100 px-1 rounded">-2</code> อัตโนมัติ (ยกเว้น <strong>34-2</strong> และ <strong>929-2</strong> ที่คงรหัสไว้) • เพิ่ม/แก้ไขชั่วโมงวิ่งได้เอง (4–12 ชม.)
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <label class="inline-flex items-center gap-2 text-xs font-bold text-blue-950 bg-blue-50 border border-blue-200 px-3 py-2 rounded-xl cursor-pointer select-none">
             <input id="toggleAutoIncludeNewRoutes" type="checkbox" checked class="rounded text-blue-700 focus:ring-blue-500" />
-            <span>ดึงสายอื่นเพิ่มเติมที่มี พขร. เดี่ยวอัตโนมัติ</span>
+            <span>ดึงสายอื่นเพิ่มเติมที่มี พขร. เดี่ยวอัตโนมัติ (ทุกสาย)</span>
           </label>
           <button type="button" id="btnResetRoutes" class="text-xs text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 font-bold px-3 py-2 rounded-xl transition cursor-pointer">
             คืนค่าเริ่มต้น 11 สาย
@@ -228,6 +277,16 @@
 
     <!-- Dashboard Section -->
     <div id="dashboardSection" class="hidden space-y-6">
+
+      <!-- Active Viewing Date Banner -->
+      <div class="bg-blue-950 text-white rounded-2xl px-5 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs sm:text-sm">
+          <i data-lucide="calendar-check-2" class="w-4 h-4 text-amber-400"></i>
+          <span>กำลังแสดงข้อมูลประจำวันที่:</span>
+          <strong id="bannerCurrentDateLabel" class="text-amber-300 font-bold">-</strong>
+        </div>
+        <span id="bannerSourceFilesLabel" class="text-xs text-blue-200">-</span>
+      </div>
 
       <!-- 4 Top KPI Summary Cards -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -355,7 +414,7 @@
         <div id="tabTrips" class="tab-content">
           <div class="px-5 py-3 bg-blue-50/50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="text-slate-600 font-medium">
-              ช่อง <span class="font-bold text-slate-400">ไม่ต้องส่ง (—)</span> คือชั่วโมงที่เกินระยะเวลาวิ่งของสายนั้น • รองรับการตรวจตั้งแต่ <strong>ชม.4</strong> จนถึงปลายทางของแต่ละสาย
+              ช่อง <span class="font-bold text-slate-400">ไม่ต้องส่ง (—)</span> คือชั่วโมงที่เกินระยะเวลาวิ่งของสายนั้น • ตรวจตั้งแต่ <strong>ชม.4</strong> ถึงชั่วโมงปลายทางของแต่ละสาย
             </span>
             <div class="flex flex-wrap items-center gap-2">
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">✓ ส่งแล้ว</span>
@@ -423,11 +482,37 @@
     </div>
   </main>
 
+  <!-- Delete Confirmation Modal (No confirm() used) -->
+  <div id="deleteDateModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3 text-rose-600">
+        <div class="w-11 h-11 rounded-xl bg-rose-100 flex items-center justify-center shrink-0">
+          <i data-lucide="trash-2" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">ยืนยันการลบข้อมูลประจำวัน</h3>
+          <p id="deleteDateModalLabel" class="text-xs font-semibold text-rose-700">วันที่ -</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600">
+        ข้อมูลตารางเดินรถและผลเปรียบเทียบของวันที่เลือกจะถูกลบออกจากประวัติรายวัน คุณต้องการยืนยันหรือไม่?
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCancelDeleteDate" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-bold cursor-pointer">
+          ยกเลิก
+        </button>
+        <button id="btnConfirmDeleteDate" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow cursor-pointer">
+          ลบข้อมูลวันที่นี้
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-4 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <p>ระบบตรวจวัดผล KPI การดูแล พขร. (เที่ยวเดี่ยว) • บริษัท นครชัยแอร์ จำกัด</p>
-      <p>ประมวลผลข้อมูลบนเบราว์เซอร์ 100% และบันทึกการตั้งค่าสายรถอัตโนมัติ</p>
+      <p>บันทึกข้อมูลแยกเป็นรายวันอัตโนมัติในเบราว์เซอร์ (IndexedDB)</p>
     </div>
   </footer>
 
@@ -435,7 +520,10 @@
     // =========================================================================
     // CONSTANTS & PERSISTENT CONFIGURATION
     // =========================================================================
-    const CONFIG_STORAGE_KEY = 'nca_driver_care_route_config_v2';
+    const CONFIG_STORAGE_KEY = 'nca_driver_care_route_config_v3';
+    const IDB_NAME = 'NCA_DriverCare_Daily_Compare_DB';
+    const IDB_STORE = 'daily_records';
+    const IDB_VERSION = 1;
 
     const DEFAULT_ROUTE_CONFIG = {
       '18':    { name: 'กท.-เชียงใหม่', hours: 8, active: true, isDefault: true },
@@ -466,18 +554,25 @@
     // Application State
     let routeConfig = {};
     let autoIncludeNewRoutes = true;
+    let activeWorkDate = new Date().toISOString().slice(0, 10);
+    let scheduleFileName = '';
+    let logFileName = '';
     let rawScheduleTrips = [];
     let rawLogEntries = [];
     let auditedTrips = [];
     let filteredAuditedTrips = [];
+    let savedDailyRecordsMap = {}; // date -> record object
+    let pendingDeleteDateStr = null;
 
     // =========================================================================
-    // INITIALIZATION & STORAGE
+    // INITIALIZATION
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('activeWorkDateInput').value = activeWorkDate;
       loadRouteConfigFromStorage();
       renderRouteConfigPanel();
       setupEventListeners();
+      await loadAllDailyRecordsFromIDB();
       lucide.createIcons();
     });
 
@@ -509,6 +604,324 @@
       } catch (err) {
         console.warn('Could not save route config:', err);
       }
+    }
+
+    // =========================================================================
+    // INDEXEDDB DAILY STORAGE ENGINE
+    // =========================================================================
+    function openDailyDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(IDB_NAME, IDB_VERSION);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: 'date' });
+          }
+        };
+        request.onsuccess = (event) => resolve(event.target.result);
+        request.onerror = (event) => reject(event.target.error);
+      });
+    }
+
+    async function saveDailySnapshotToIDB(silent = false) {
+      if (rawScheduleTrips.length === 0 && rawLogEntries.length === 0) {
+        if (!silent) showToast('ยังไม่มีข้อมูลตารางเดินรถหรือ Log สำหรับบันทึก', 'error');
+        return;
+      }
+
+      const dateVal = document.getElementById('activeWorkDateInput').value || activeWorkDate;
+      activeWorkDate = dateVal;
+
+      const snapshot = {
+        date: dateVal,
+        savedAt: new Date().toISOString(),
+        scheduleFileName: scheduleFileName || 'ตารางเดินรถ',
+        logFileName: logFileName || 'ยังไม่แนบไฟล์ Log',
+        rawScheduleTrips,
+        rawLogEntries
+      };
+
+      try {
+        const db = await openDailyDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(snapshot);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+
+        savedDailyRecordsMap[dateVal] = snapshot;
+        renderSavedDateChips();
+        updateActiveDateBanner();
+        if (!silent) {
+          showToast(`บันทึกข้อมูลเปรียบเทียบประจำวันที่ ${formatThaiDate(dateVal)} เรียบร้อยแล้ว`, 'success');
+        }
+      } catch (err) {
+        console.error('IndexedDB save error:', err);
+        showToast('เกิดข้อผิดพลาดในการบันทึกข้อมูลรายวัน: ' + err.message, 'error');
+      }
+    }
+
+    async function loadAllDailyRecordsFromIDB() {
+      try {
+        const db = await openDailyDB();
+        const records = await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+
+        savedDailyRecordsMap = {};
+        records.forEach(rec => {
+          if (rec && rec.date) {
+            savedDailyRecordsMap[rec.date] = rec;
+          }
+        });
+
+        renderSavedDateChips();
+
+        // Automatically load the latest saved date if available so user doesn't need to re-upload
+        const dates = Object.keys(savedDailyRecordsMap).sort();
+        if (dates.length > 0) {
+          const latestDate = dates[dates.length - 1];
+          loadSnapshotIntoWorkspace(latestDate, true);
+        }
+      } catch (err) {
+        console.error('IndexedDB read error:', err);
+      }
+    }
+
+    function loadSnapshotIntoWorkspace(dateStr, isInitialLoad = false) {
+      const snap = savedDailyRecordsMap[dateStr];
+      if (!snap) return;
+
+      activeWorkDate = snap.date;
+      document.getElementById('activeWorkDateInput').value = snap.date;
+      scheduleFileName = snap.scheduleFileName || '';
+      logFileName = snap.logFileName || '';
+      rawScheduleTrips = snap.rawScheduleTrips || [];
+      rawLogEntries = snap.rawLogEntries || [];
+
+      // Auto-discover any new routes present in loaded snapshot
+      if (autoIncludeNewRoutes) {
+        let added = 0;
+        rawScheduleTrips.forEach(t => {
+          if (t.isSingleDriver && t.routeKey && !routeConfig[t.routeKey]) {
+            routeConfig[t.routeKey] = {
+              name: t.rawRoute || `สาย ${t.routeKey}`,
+              hours: 6,
+              active: true,
+              isDefault: false,
+              isAutoDiscovered: true
+            };
+            added++;
+          }
+        });
+        if (added > 0) {
+          saveRouteConfigToStorage();
+          renderRouteConfigPanel();
+        }
+      }
+
+      recomputeAudit();
+      renderSavedDateChips();
+      updateUploadStatusBoxesFromSnapshot();
+      updateActiveDateBanner();
+
+      if (!isInitialLoad) {
+        showToast(`เปิดดูข้อมูลที่บันทึกไว้ของวันที่ ${formatThaiDate(dateStr)} เรียบร้อยแล้ว`, 'info');
+      }
+    }
+
+    async function deleteDailySnapshotFromIDB(dateStr) {
+      try {
+        const db = await openDailyDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(dateStr);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+
+        delete savedDailyRecordsMap[dateStr];
+        renderSavedDateChips();
+
+        const remainingDates = Object.keys(savedDailyRecordsMap).sort();
+        if (remainingDates.length > 0) {
+          loadSnapshotIntoWorkspace(remainingDates[remainingDates.length - 1], true);
+        } else {
+          rawScheduleTrips = [];
+          rawLogEntries = [];
+          auditedTrips = [];
+          filteredAuditedTrips = [];
+          document.getElementById('dashboardSection').classList.add('hidden');
+        }
+        showToast(`ลบข้อมูลประจำวันที่ ${formatThaiDate(dateStr)} ออกจากระบบแล้ว`, 'info');
+      } catch (err) {
+        console.error('Delete error:', err);
+        showToast('ไม่สามารถลบข้อมูลวันที่เลือกได้: ' + err.message, 'error');
+      }
+    }
+
+    function renderSavedDateChips() {
+      const container = document.getElementById('savedDateChipsRow');
+      const dates = Object.keys(savedDailyRecordsMap).sort().reverse();
+      document.getElementById('savedDaysCountBadge').textContent = `${dates.length} วัน`;
+
+      if (dates.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-400">ยังไม่มีข้อมูลรายวันที่บันทึกไว้ — อัปโหลดไฟล์ด้านล่างเพื่อเริ่มบันทึกวันแรก</span>`;
+        return;
+      }
+
+      container.innerHTML = `<span class="text-xs font-bold text-slate-500 mr-1">เลือกวันที่บันทึกไว้:</span>` + dates.map(d => {
+        const isSelected = d === activeWorkDate;
+        const chipStyle = isSelected
+          ? 'bg-blue-900 text-white border-blue-900 shadow-xs'
+          : 'bg-slate-100 hover:bg-blue-50 text-slate-700 border-slate-200';
+        const delBtnStyle = isSelected
+          ? 'text-blue-200 hover:text-rose-300'
+          : 'text-slate-400 hover:text-rose-600';
+
+        return `
+          <div class="inline-flex items-center rounded-xl border ${chipStyle} overflow-hidden text-xs font-bold transition">
+            <button type="button" onclick="loadSnapshotIntoWorkspace('${d}')" class="px-3 py-1.5 cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              <span>${formatThaiDate(d)}</span>
+            </button>
+            <button type="button" onclick="promptDeleteSavedDate('${d}')" title="ลบข้อมูลวันที่ ${d}" class="px-2 py-1.5 border-l border-current/15 ${delBtnStyle} cursor-pointer">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function promptDeleteSavedDate(dateStr) {
+      pendingDeleteDateStr = dateStr;
+      document.getElementById('deleteDateModalLabel').textContent = `วันที่ ${formatThaiDate(dateStr)} (${dateStr})`;
+      document.getElementById('deleteDateModal').classList.remove('hidden');
+    }
+
+    function updateUploadStatusBoxesFromSnapshot() {
+      const sBox = document.getElementById('scheduleStatusBox');
+      if (rawScheduleTrips.length > 0) {
+        sBox.innerHTML = `
+          <span class="text-emerald-700 font-bold flex items-center gap-1.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>${scheduleFileName || 'ข้อมูลที่บันทึกไว้'}</span>
+          </span>
+          <span class="bg-blue-100 text-blue-900 font-bold px-2.5 py-0.5 rounded-md">
+            ทั้งหมด ${rawScheduleTrips.length} เที่ยว | เที่ยวเดี่ยว ${auditedTrips.length} เที่ยว
+          </span>
+        `;
+      } else {
+        sBox.innerHTML = `
+          <span class="text-slate-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+            ยังไม่ได้เลือกไฟล์ตารางเดินรถ
+          </span>
+          <span class="text-slate-400">.xls / .xlsx / .csv</span>
+        `;
+      }
+
+      const lBox = document.getElementById('logStatusBox');
+      if (rawLogEntries.length > 0) {
+        lBox.innerHTML = `
+          <span class="text-emerald-700 font-bold flex items-center gap-1.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>${logFileName || 'ข้อมูล Log ที่บันทึกไว้'}</span>
+          </span>
+          <span class="bg-emerald-100 text-emerald-900 font-bold px-2.5 py-0.5 rounded-md">
+            อ่านรายงานจริง ${rawLogEntries.length} รายการ
+          </span>
+        `;
+      } else {
+        lBox.innerHTML = `
+          <span class="text-slate-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+            ยังไม่ได้เลือกไฟล์รายงาน LINE Log
+          </span>
+          <span class="text-slate-400">.xlsx / .csv</span>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function updateActiveDateBanner() {
+      document.getElementById('bannerCurrentDateLabel').textContent = `${formatThaiDate(activeWorkDate)} (${activeWorkDate})`;
+      document.getElementById('bannerSourceFilesLabel').textContent =
+        `ตารางเดินรถ: ${scheduleFileName || '-'} | รายงานไลน์: ${logFileName || '-'}`;
+    }
+
+    function backupAllDailyJson() {
+      const dates = Object.keys(savedDailyRecordsMap);
+      if (dates.length === 0) {
+        showToast('ยังไม่มีข้อมูลรายวันที่บันทึกไว้สำหรับสำรองไฟล์', 'error');
+        return;
+      }
+
+      const payload = {
+        app: 'NCA_DriverCare_Daily_Compare',
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        records: savedDailyRecordsMap
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `สำรองข้อมูลเทียบตารางเดินรถ_รายวัน_${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`ดาวน์โหลดไฟล์สำรองข้อมูลรายวัน (${dates.length} วัน) เรียบร้อยแล้ว`, 'success');
+    }
+
+    function restoreAllDailyJson(file) {
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.records) {
+            showToast('รูปแบบไฟล์สำรอง .json ไม่ถูกต้อง', 'error');
+            return;
+          }
+
+          const incomingDates = Object.keys(parsed.records);
+          if (incomingDates.length === 0) {
+            showToast('ไม่พบข้อมูลรายวันในไฟล์ .json ที่เลือก', 'error');
+            return;
+          }
+
+          const db = await openDailyDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const store = tx.objectStore(IDB_STORE);
+            incomingDates.forEach(d => {
+              store.put(parsed.records[d]);
+              savedDailyRecordsMap[d] = parsed.records[d];
+            });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+
+          renderSavedDateChips();
+          const sorted = Object.keys(savedDailyRecordsMap).sort();
+          loadSnapshotIntoWorkspace(sorted[sorted.length - 1], true);
+          showToast(`กู้คืนและรวมข้อมูลรายวันสำเร็จ (${incomingDates.length} วัน)`, 'success');
+        } catch (err) {
+          console.error('Restore JSON error:', err);
+          showToast('ไม่สามารถอ่านไฟล์ .json ได้: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
     }
 
     // =========================================================================
@@ -545,12 +958,61 @@
       document.getElementById('toastBanner').classList.add('hidden');
     }
 
+    function formatThaiDate(isoDate) {
+      if (!isoDate || !isoDate.includes('-')) return isoDate || '-';
+      const [y, m, d] = isoDate.split('-');
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const mIdx = parseInt(m, 10) - 1;
+      const thaiYear = parseInt(y, 10) + 543;
+      return `${parseInt(d, 10)} ${months[mIdx] || m} ${thaiYear}`;
+    }
+
+    function extractDateFromText(str) {
+      if (!str) return null;
+      const m = String(str).match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+      return null;
+    }
+
     // =========================================================================
     // EVENT LISTENERS
     // =========================================================================
     function setupEventListeners() {
       document.getElementById('btnToggleSettings').addEventListener('click', () => {
         document.getElementById('settingsPanel').classList.toggle('hidden');
+      });
+
+      document.getElementById('activeWorkDateInput').addEventListener('change', (e) => {
+        if (e.target.value) {
+          activeWorkDate = e.target.value;
+          updateActiveDateBanner();
+          renderSavedDateChips();
+        }
+      });
+
+      document.getElementById('btnSaveTodayManual').addEventListener('click', () => {
+        saveDailySnapshotToIDB(false);
+      });
+
+      document.getElementById('btnBackupDailyJson').addEventListener('click', backupAllDailyJson);
+      document.getElementById('fileRestoreDailyJson').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          restoreAllDailyJson(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('btnCancelDeleteDate').addEventListener('click', () => {
+        pendingDeleteDateStr = null;
+        document.getElementById('deleteDateModal').classList.add('hidden');
+      });
+
+      document.getElementById('btnConfirmDeleteDate').addEventListener('click', async () => {
+        if (pendingDeleteDateStr) {
+          await deleteDailySnapshotFromIDB(pendingDeleteDateStr);
+        }
+        pendingDeleteDateStr = null;
+        document.getElementById('deleteDateModal').classList.add('hidden');
       });
 
       document.getElementById('toggleAutoIncludeNewRoutes').addEventListener('change', (e) => {
@@ -592,7 +1054,7 @@
         if (hoursVal > 12) hoursVal = 12;
 
         if (!cleanCode) {
-          showToast('กรุณาระบรหัสสายรถก่อนบันทึก', 'error');
+          showToast('กรุณาระบุรหัสสายรถก่อนบันทึก', 'error');
           return;
         }
 
@@ -774,7 +1236,6 @@
     // =========================================================================
     // NORMALIZATION HELPERS
     // =========================================================================
-    // Rule: Strip trailing -1, -2, -3 etc., except preserve 34-2 and 929-2
     function normalizeRouteKey(rawStr) {
       if (!rawStr) return '';
       const str = String(rawStr).trim();
@@ -782,7 +1243,6 @@
       if (/(?:^|\D)34-2(?:\D|$)/.test(str)) return '34-2';
       if (/(?:^|\D)929-2(?:\D|$)/.test(str)) return '929-2';
 
-      // Match route number before dash-suffix (e.g. "18-1 กท.-ชม." -> "18", "สาย 20-2" -> "20", "99" -> "99")
       const match = str.match(/(?:สาย\s*)?(\d{1,4})(?:-\d+)?/);
       if (match) {
         return match[1];
@@ -816,6 +1276,12 @@
     // =========================================================================
     function handleScheduleFile(file) {
       if (!file) return;
+
+      const detectedDate = extractDateFromText(file.name);
+      if (detectedDate) {
+        activeWorkDate = detectedDate;
+        document.getElementById('activeWorkDateInput').value = detectedDate;
+      }
 
       const readerText = new FileReader();
       readerText.onload = function(e) {
@@ -915,7 +1381,6 @@
         const queueStatus = idxStatus >= 0 ? String(row[idxStatus] || '-').trim() : '-';
         const routeKey = normalizeRouteKey(rawRoute);
 
-        // Single-driver check: must have driver and NO พ่วง 1 / พ่วง 2
         const hasDriver = !isEmptyPerson(dMain) || !isEmptyPerson(dTrain);
         const hasCoDriver = !isEmptyPerson(co1) || !isEmptyPerson(co2);
         const isSingleDriver = hasDriver && !hasCoDriver;
@@ -935,12 +1400,13 @@
       return parsed;
     }
 
-    function ingestScheduleRows(rows, fileName) {
+    async function ingestScheduleRows(rows, fileName) {
       if (!rows || rows.length === 0) {
         showToast('ไม่พบรายการเที่ยวรถในไฟล์ที่อัปโหลด', 'error');
         return;
       }
 
+      scheduleFileName = fileName;
       rawScheduleTrips = rows;
 
       // Auto-discover any new routes that have single-driver trips if enabled
@@ -950,7 +1416,7 @@
           if (t.isSingleDriver && t.routeKey && !routeConfig[t.routeKey]) {
             routeConfig[t.routeKey] = {
               name: t.rawRoute || `สาย ${t.routeKey}`,
-              hours: 6, // Default 6 hours (ชม.4 - ชม.6); editable in settings panel
+              hours: 6,
               active: true,
               isDefault: false,
               isAutoDiscovered: true
@@ -965,23 +1431,13 @@
       }
 
       recomputeAudit();
-
-      const statusBox = document.getElementById('scheduleStatusBox');
-      statusBox.innerHTML = `
-        <span class="text-emerald-700 font-bold flex items-center gap-1.5">
-          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-          <span>${fileName}</span>
-        </span>
-        <span class="bg-blue-100 text-blue-900 font-bold px-2.5 py-0.5 rounded-md">
-          ทั้งหมด ${rows.length} เที่ยว | เที่ยวเดี่ยวเข้าเกณฑ์ ${auditedTrips.length} เที่ยว
-        </span>
-      `;
-      lucide.createIcons();
+      updateUploadStatusBoxesFromSnapshot();
+      await saveDailySnapshotToIDB(true);
 
       const extraMsg = discoveredNewCount > 0
-        ? ` และพบสายเพิ่มเติมที่มี พขร. เดี่ยวอีก ${discoveredNewCount} สายอัตโนมัติ (ตั้งค่าชั่วโมงวิ่งได้ในปุ่มตั้งค่า)`
+        ? ` และพบสายเพิ่มเติมที่มี พขร. เดี่ยวอีก ${discoveredNewCount} สายอัตโนมัติ`
         : '';
-      showToast(`อ่านตารางเดินรถ "${fileName}" สำเร็จ: พบเที่ยวเดี่ยว ${auditedTrips.length} เที่ยว${extraMsg}`, 'success');
+      showToast(`อ่านและบันทึกตารางเดินรถวันที่ ${formatThaiDate(activeWorkDate)} สำเร็จ (${auditedTrips.length} เที่ยวเดี่ยว${extraMsg})`, 'success');
     }
 
     // =========================================================================
@@ -1013,7 +1469,7 @@
       reader.readAsArrayBuffer(file);
     }
 
-    function ingestLogRows(jsonRows, fileName) {
+    async function ingestLogRows(jsonRows, fileName) {
       const normalizedLogs = [];
       const imageRows = [];
 
@@ -1090,27 +1546,16 @@
         }
       });
 
+      logFileName = fileName;
       rawLogEntries = normalizedLogs;
+      updateUploadStatusBoxesFromSnapshot();
+
       if (rawScheduleTrips.length > 0) {
         recomputeAudit();
-      }
-
-      const statusBox = document.getElementById('logStatusBox');
-      statusBox.innerHTML = `
-        <span class="text-emerald-700 font-bold flex items-center gap-1.5">
-          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-          <span>${fileName}</span>
-        </span>
-        <span class="bg-emerald-100 text-emerald-900 font-bold px-2.5 py-0.5 rounded-md">
-          อ่านรายงานจริง ${normalizedLogs.length} รายการ
-        </span>
-      `;
-      lucide.createIcons();
-
-      if (rawScheduleTrips.length === 0) {
-        showToast(`อัปโหลดไฟล์ Log "${fileName}" แล้ว (${normalizedLogs.length} รายการ) กรุณาอัปโหลดตารางเดินรถในขั้นตอนที่ 1 เพื่อเริ่มเปรียบเทียบ`, 'info');
+        await saveDailySnapshotToIDB(true);
+        showToast(`จับคู่รายงาน Log (${normalizedLogs.length} รายการ) และบันทึกข้อมูลวันที่ ${formatThaiDate(activeWorkDate)} เรียบร้อยแล้ว`, 'success');
       } else {
-        showToast(`จับคู่ข้อมูลรายงาน Log (${normalizedLogs.length} รายการ) กับตารางเดินรถเรียบร้อยแล้ว`, 'success');
+        showToast(`อัปโหลดไฟล์ Log "${fileName}" แล้ว (${normalizedLogs.length} รายการ) กรุณาอัปโหลดตารางเดินรถในขั้นตอนที่ 1 เพื่อเริ่มเปรียบเทียบ`, 'info');
       }
     }
 
@@ -1208,6 +1653,7 @@
       });
 
       populateRouteFilter();
+      updateActiveDateBanner();
       document.getElementById('dashboardSection').classList.remove('hidden');
       applyFilters();
     }
@@ -1530,7 +1976,7 @@
     }
 
     // =========================================================================
-    // EXPORT TO EXCEL (.xlsx)
+    // EXPORT TO EXCEL (.xlsx) — 3 SHEETS READY FOR kpi.html CUMULATIVE IMPORT
     // =========================================================================
     function exportAuditExcel() {
       if (filteredAuditedTrips.length === 0) {
@@ -1607,22 +2053,24 @@
       }));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet3Data), 'สรุปรายโค้ช');
 
-      const dateStr = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(wb, `KPI_ดูแล_พขร_เที่ยวเดี่ยว_${dateStr}.xlsx`);
-      showToast('ส่งออกไฟล์ Excel สรุปผลทั้ง 3 ชีตเรียบร้อยแล้ว', 'success');
+      const exportDate = activeWorkDate || new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `KPI_ดูแล_พขร_เที่ยวเดี่ยว_${exportDate}.xlsx`);
+      showToast(`ส่งออกไฟล์ KPI_ดูแล_พขร_เที่ยวเดี่ยว_${exportDate}.xlsx เรียบร้อยแล้ว`, 'success');
     }
 
     // =========================================================================
-    // SAMPLE DATA (INCLUDES BOTH EXISTING ROUTES AND AN EXTRA SINGLE-DRIVER ROUTE)
+    // SAMPLE DATA (INCLUDES EXTRA SINGLE-DRIVER ROUTE & SAVES DAILY SNAPSHOT)
     // =========================================================================
-    function loadSampleData() {
+    async function loadSampleData() {
+      const sampleDate = '2026-11-28';
+      activeWorkDate = sampleDate;
+      document.getElementById('activeWorkDateInput').value = sampleDate;
+
       const demoSchedule = [
         { rawRoute: '18-1 กท.-เชียงใหม่', routeKey: '18', busNo: '18-24', tripTime: '20:00', driverName: 'สมชาย ใจดี', coachName: '2-11372 สุธารินี ชาวสองคอน (0627317565)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
         { rawRoute: '20-2 กท.-ขอนแก่น', routeKey: '20', busNo: '20-11', tripTime: '21:00', driverName: 'วิชัย รักงาน', coachName: '2-9075 จีรภา แฝงบุญ (0894123341)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
         { rawRoute: '34-2 กท.-กันทรลักษ์', routeKey: '34-2', busNo: '34-15', tripTime: '21:15', driverName: 'อนุชา แสงทอง', coachName: '2-8857 ปิยะนันทน์ คัมภิรานนท์ (0958871122)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
-        // Extra single-driver route outside original 11
         { rawRoute: '99-1 กท.-นครสวรรค์', routeKey: '99', busNo: '99-02', tripTime: '19:30', driverName: 'เกรียงไกร พูนสุข', coachName: '2-10430 ทักษ์ดนัย อุณวงค์ (0876543210)', queueStatus: 'ออกรถแล้ว', isSingleDriver: true },
-        // Double-driver trip (filtered out)
         { rawRoute: '18-2 กท.-เชียงใหม่', routeKey: '18', busNo: '18-30', tripTime: '20:45', driverName: 'สุรศักดิ์ ทองมี', coachName: '2-10912 วราภรณ์ จันทร์เพ็ญ', queueStatus: 'ออกรถแล้ว', isSingleDriver: false }
       ];
 
@@ -1633,9 +2081,9 @@
         { 'วันเวลาที่ส่ง': '2026-11-28 23:32:00', 'เส้นทาง': '99 กท.-นว.', 'เที่ยวเวลา': '19.30', 'ชื่อกลุ่ม (สายรถ)': 'สาย 99 นครสวรรค์', 'ชื่อผู้ส่ง': 'ทักษ์ดนัย', 'ข้อความ': '99 เที่ยว 19.30 ชม.4 ผ้าเย็น', 'รอบชั่วโมง': 'ชม.4', 'กิจกรรม': 'ผ้าเย็น', 'ลิงก์รูปภาพ': '-' }
       ];
 
-      ingestScheduleRows(demoSchedule, 'ตัวอย่าง_2026-11-28_queue-time-All.xls');
-      ingestLogRows(demoLogs, 'ตัวอย่าง_LINE_Bot_Log.xlsx');
-      showToast('โหลดข้อมูลตัวอย่างเรียบร้อย (รวมสายเพิ่มเติม สาย 99 ที่มี พขร. เดี่ยวด้วย)', 'success');
+      await ingestScheduleRows(demoSchedule, 'ตัวอย่าง_2026-11-28_queue-time-All.xls');
+      await ingestLogRows(demoLogs, 'ตัวอย่าง_LINE_Bot_Log.xlsx');
+      showToast('โหลดและบันทึกข้อมูลตัวอย่างวันที่ 28 พ.ย. 2569 เรียบร้อยแล้ว', 'success');
     }
   </script>
 </body>
