@@ -47,15 +47,15 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- 1. Sticky Top Navigation Bar -->
+  <!-- Top Navigation Switcher -->
   <nav class="bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 text-xs text-slate-300">
-        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="font-medium">นครชัยแอร์ • ระบบติดตามผล KPI การดูแล พขร. เที่ยวเดี่ยว (เกณฑ์เป้าหมาย 95%)</span>
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span>นครชัยแอร์ • ชุดเครื่องมือวัดผล KPI พขร. เที่ยวเดี่ยว</span>
       </div>
       <div class="flex items-center gap-2">
-        <a href="kpi.html" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm">
+        <a href="kpi.html" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow">
           1. สถิติสะสมโค้ช (kpi.html)
         </a>
         <a href="Compare.html" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
@@ -70,12 +70,12 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div>
         <div class="flex items-center gap-2.5 flex-wrap">
-          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-base">KPI</span>
-          <h1 class="text-lg sm:text-2xl font-bold tracking-tight">ระบบบันทึกและติดตามสถิติ KPI พนักงานต้อนรับ (โค้ช) สะสม</h1>
-          <span class="text-xs bg-amber-400/20 border border-amber-300/40 text-amber-200 px-2.5 py-0.5 rounded-full font-semibold">เป้าหมายมาตรฐาน 95%</span>
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-lg">KPI</span>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ระบบบันทึกและติดตามสถิติ KPI พนักงานต้อนรับ (โค้ช) สะสมรายวัน/รายเดือน</h1>
+          <span class="text-xs bg-amber-400/20 border border-amber-300/40 text-amber-200 px-2.5 py-0.5 rounded-full font-semibold">เป้าหมาย KPI 95% • รองรับทุกสาย</span>
         </div>
-        <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
-          นำเข้าไฟล์ <code class="bg-slate-800/90 px-1.5 py-0.5 rounded text-emerald-300">KPI_ดูแล_พขร_เที่ยวเดี่ยว_YYYY-MM-DD.xlsx</code> สะสมรายวัน ดึงทุกสายอัตโนมัติ พร้อมกราฟความก้าวหน้ารายวันและรายบุคคล
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+          นำเข้าไฟล์ <code class="bg-slate-800/80 px-1.5 py-0.5 rounded text-emerald-300">KPI_ดูแล_พขร_เที่ยวเดี่ยว_YYYY-MM-DD.xlsx</code> ต่อเนื่องรายวัน วิเคราะห์ความก้าวหน้าตามช่วงวันที่ รายสาย และรายบุคคล
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -83,37 +83,37 @@
           ✦ โหลดข้อมูลตัวอย่าง 5 วัน (24-28 พ.ย. 2026)
         </button>
         <button id="btnBackupJson" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-medium text-xs sm:text-sm transition cursor-pointer">
-          สำรองข้อมูล (.json)
+          สำรองฐานข้อมูล (.json)
         </button>
         <label for="restoreJsonInput" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 font-medium text-xs sm:text-sm transition cursor-pointer">
-          กู้คืนข้อมูล (.json)
+          กู้คืนฐานข้อมูล (.json)
         </label>
         <input id="restoreJsonInput" type="file" accept=".json,application/json" class="hidden" />
       </div>
     </div>
   </header>
 
-  <!-- Inline Toast Notification (No alert() used) -->
-  <div id="toastBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
-    <div id="toastInner" class="rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between shadow-sm border">
-      <span id="toastText"></span>
-      <button id="btnCloseToast" type="button" class="ml-4 text-base font-bold opacity-70 hover:opacity-100 cursor-pointer">&times;</button>
+  <!-- Inline Notification Banner (No alert() used) -->
+  <div id="statusToast" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <div id="statusToastInner" class="rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between shadow-sm border">
+      <span id="statusToastText"></span>
+      <button id="btnCloseToast" type="button" class="ml-3 text-base font-bold opacity-75 hover:opacity-100 cursor-pointer">&times;</button>
     </div>
   </div>
 
-  <!-- Main Workspace -->
+  <!-- Main Content -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
 
-    <!-- Section 1: Daily Excel Import -->
+    <!-- Section 1: Import Daily File Box -->
     <section class="card p-5">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-800">1. นำเข้าไฟล์รายงานประจำวัน (Export จาก Compare.html)</h2>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800">1. นำเข้าไฟล์รายงานประจำวัน (Export จากหน้า Compare.html)</h2>
           <p class="text-xs sm:text-sm text-slate-500">
-            รองรับ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">.xlsx / .xls / .csv</code> อ่านชีต <strong>เปรียบเทียบรายเที่ยว</strong> หรือ <strong>สรุปรายโค้ช</strong> ดึงสายรถทั้งหมดอัตโนมัติ (ตัด -1, -2 ยกเว้น 34-2 และ 929-2)
+            รองรับไฟล์ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">KPI_ดูแล_พขร_เที่ยวเดี่ยว_YYYY-MM-DD.xlsx</code> ที่มีชีต <strong>เปรียบเทียบรายเที่ยว</strong>, <strong>สรุปรายสายรถ</strong> และ/หรือ <strong>สรุปรายโค้ช</strong> — ดึงทุกสายรถอัตโนมัติไม่จำกัดแค่ 11 สายเดิม
           </p>
         </div>
-        <div class="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2" id="storageStatusBadge">
+        <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 font-medium" id="storageStatusBadge">
           สถานะฐานข้อมูล: กำลังเตรียมระบบ...
         </div>
       </div>
@@ -122,14 +122,14 @@
         <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
           <label for="excelFileInput" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm cursor-pointer transition">
-            เลือกไฟล์ Excel ประจำวัน (.xlsx / .xls / .csv)
+            เลือกไฟล์ Excel (.xlsx / .xls / .csv)
           </label>
           <span class="text-xs sm:text-sm text-slate-600">หรือลากไฟล์มาวางในกรอบนี้</span>
         </div>
-        <p class="text-xs text-slate-400 mt-2">ระบบตรวจจับวันที่จากชื่อไฟล์ให้อัตโนมัติ (YYYY-MM-DD) และให้ตรวจสอบ/แก้ไขวันที่ก่อนบันทึกเข้าฐานข้อมูลสะสม</p>
+        <p class="text-xs text-slate-400 mt-2">ระบบจะตรวจจับวันที่จากชื่อไฟล์ให้อัตโนมัติ และรวมทุกสายรถที่พบเข้าสู่สถิติสะสมทันที</p>
       </div>
 
-      <!-- Pending Import Confirmation Bar -->
+      <!-- Pending Import Preview Bar -->
       <div id="pendingImportBox" class="hidden mt-4 p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="space-y-1">
           <div class="flex items-center gap-2 flex-wrap">
@@ -151,111 +151,207 @@
           </button>
         </div>
       </div>
+
+      <!-- Inline Duplicate Date Confirmation Banner (Replaces browser confirm()) -->
+      <div id="dupDateInlineBox" class="hidden mt-4 p-4 rounded-xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-xs sm:text-sm text-amber-900 font-medium" id="dupDateInlineMessage"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnDupOverwrite" type="button" class="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold cursor-pointer transition">
+            เขียนทับข้อมูลวันนี้
+          </button>
+          <button id="btnDupSkip" type="button" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-medium cursor-pointer transition">
+            ข้าม (เก็บของเดิม)
+          </button>
+        </div>
+      </div>
     </section>
 
-    <!-- Section 2: Saved Dates Manager -->
+    <!-- Section 2: Saved Dates Chips & Quick Reset -->
     <section class="card p-5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
         <div>
           <h2 class="text-base font-bold text-slate-800">2. รายการวันที่ที่บันทึกในฐานข้อมูลสะสม</h2>
-          <p class="text-xs text-slate-500">คลิกปุ่มวันที่เพื่อดูเฉพาะวันนั้น หรือเลือก "ทุกวันที่บันทึก" เพื่อดูยอดสะสมทั้งหมด</p>
+          <p class="text-xs text-slate-500">คลิกปุ่มวันที่เพื่อดูเฉพาะวันนั้น หรือกดปุ่ม <strong>แสดงทั้งหมด (รีเซ็ตวันที่)</strong> เพื่อดูข้อมูลสะสมทุกวัน</p>
         </div>
-        <button id="btnClearAllData" type="button" class="self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 cursor-pointer transition">
-          ล้างข้อมูลทั้งหมด
-        </button>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button id="btnResetDatesTop" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer transition">
+            แสดงทั้งหมด (รีเซ็ตวันที่)
+          </button>
+          <button id="btnClearAllData" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 cursor-pointer transition">
+            ล้างข้อมูลทั้งหมด
+          </button>
+        </div>
       </div>
+
+      <!-- Inline Clear All Confirmation Banner -->
+      <div id="clearAllInlineBox" class="hidden mb-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <span class="text-xs sm:text-sm font-semibold text-rose-800">ยืนยันการลบข้อมูลสถิติสะสมทุกวันที่บันทึกไว้ในเครื่องนี้หรือไม่?</span>
+        <div class="flex items-center gap-2">
+          <button id="btnConfirmClearAll" type="button" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+            ยืนยันลบทั้งหมด
+          </button>
+          <button id="btnCancelClearAll" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-medium cursor-pointer">
+            ยกเลิก
+          </button>
+        </div>
+      </div>
+
       <div id="savedDatesList" class="flex flex-wrap gap-2">
         <span class="text-xs text-slate-400">ยังไม่มีข้อมูลที่บันทึกไว้</span>
       </div>
     </section>
 
-    <!-- Section 2.5: Flexible Date Range Filter Bar ("จากวันที่" - "ถึงวันที่") -->
-    <section class="card p-4 sm:p-5 bg-gradient-to-r from-blue-50/70 via-white to-indigo-50/60 border-blue-200/80">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <!-- Section 3: Flexible Date Range & Global Filter Bar -->
+    <section class="card p-4 sm:p-5 bg-gradient-to-r from-blue-50/60 via-white to-indigo-50/50 border-blue-200/80">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold">📅</span>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">3. ตัวกรองช่วงวันที่ สายรถ และพนักงาน (อัปเดตทั้งกราฟ ตาราง และ Export)</h2>
+          <span id="activeRangePill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">แสดงทุกวันที่บันทึก</span>
+        </div>
+        <button id="btnResetAllFilters" type="button" class="self-start sm:self-auto text-xs font-bold text-blue-700 hover:underline cursor-pointer">
+          รีเซ็ตตัวกรองทั้งหมด
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+        <!-- Quick Period Preset -->
         <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold">📅</span>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">เลือกช่วงวันที่ต้องการดูข้อมูล (จากวันที่ – ถึงวันที่)</h2>
-            <span id="activeDateRangeBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
-              แสดงทุกวันที่บันทึก
-            </span>
-          </div>
-          <p class="text-xs text-slate-500 mt-1">
-            กำหนดวันเริ่มต้นและวันสิ้นสุดเพื่อกรองข้อมูลทั้งกราฟความก้าวหน้ารายวัน การ์ดสรุปผล ตารางอันดับโค้ช และไฟล์ Export พร้อมกัน
-          </p>
+          <label for="filterPeriodPreset" class="block text-xs font-bold text-slate-600 mb-1">ช่วงเวลาด่วน</label>
+          <select id="filterPeriodPreset" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white font-semibold text-slate-800">
+            <option value="ALL">ทั้งหมด (สะสมทุกวัน)</option>
+            <option value="7D">7 วันล่าสุด</option>
+            <option value="15D">15 วันล่าสุด</option>
+            <option value="30D">30 วันล่าสุด</option>
+            <option value="CUSTOM">กำหนดเอง (จากวันที่ - ถึงวันที่)</option>
+          </select>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 w-full lg:w-auto lg:min-w-[680px] items-end">
-          <div>
-            <label for="filterDatePresetSelect" class="block text-[11px] font-bold text-slate-600 mb-1">ช่วงเวลาด่วน / วันที่</label>
-            <select id="filterDatePresetSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white font-semibold text-slate-800">
-              <option value="ALL">ทั้งหมด (สะสมทุกวัน)</option>
-              <option value="LAST_7">7 วันล่าสุด</option>
-              <option value="LAST_15">15 วันล่าสุด</option>
-              <option value="LAST_30">30 วันล่าสุด</option>
-              <option value="CUSTOM">กำหนดช่วงวันที่เอง</option>
-            </select>
-          </div>
+        <!-- Start Date ("จากวันที่") -->
+        <div>
+          <label for="filterStartDate" class="block text-xs font-bold text-slate-600 mb-1">จากวันที่</label>
+          <input id="filterStartDate" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-white font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" />
+        </div>
 
-          <div>
-            <label for="filterStartDateInput" class="block text-[11px] font-bold text-slate-600 mb-1">จากวันที่ (เริ่มต้น)</label>
-            <input id="filterStartDateInput" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-white font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" />
-          </div>
+        <!-- End Date ("ถึงวันที่") -->
+        <div>
+          <label for="filterEndDate" class="block text-xs font-bold text-slate-600 mb-1">ถึงวันที่</label>
+          <input id="filterEndDate" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-white font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" />
+        </div>
 
-          <div>
-            <label for="filterEndDateInput" class="block text-[11px] font-bold text-slate-600 mb-1">ถึงวันที่ (สิ้นสุด)</label>
-            <input id="filterEndDateInput" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-white font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" />
+        <!-- Searchable Route Combobox -->
+        <div class="relative">
+          <label for="globalRouteInput" class="block text-xs font-bold text-slate-600 mb-1">สายรถ (พิมพ์ค้นหา/เลือก)</label>
+          <div class="relative flex items-center">
+            <input id="globalRouteInput" type="text" autocomplete="off" placeholder="ทุกสายรถ..." class="w-full border border-slate-300 rounded-xl pl-3 pr-11 py-2 text-xs sm:text-sm bg-white font-medium focus:border-blue-600 focus:outline-none" />
+            <button id="btnClearGlobalRoute" type="button" title="ล้างสายรถ" class="hidden absolute right-6 text-slate-400 hover:text-rose-600 px-1 text-base font-bold cursor-pointer">&times;</button>
+            <button id="btnToggleGlobalRoute" type="button" title="เปิดรายการสายรถ" class="absolute right-2 text-slate-400 hover:text-slate-700 px-1 text-xs cursor-pointer">▼</button>
           </div>
+          <input id="globalRouteValue" type="hidden" value="ALL" />
+          <ul id="globalRouteDropdown" class="hidden combobox-dropdown absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl z-30 py-1 text-xs sm:text-sm"></ul>
+        </div>
 
-          <div>
-            <button id="btnResetDateRange" type="button" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer transition">
-              แสดงทั้งหมด (รีเซ็ตวันที่)
-            </button>
+        <!-- Performance Filter (95% Target) -->
+        <div>
+          <label for="filterPerfSelect" class="block text-xs font-bold text-slate-600 mb-1">ระดับ KPI (เป้า 95%)</label>
+          <select id="filterPerfSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white font-medium text-slate-800">
+            <option value="ALL">ทุกระดับ</option>
+            <option value="PASS">ผ่านเกณฑ์ (≥ 95%)</option>
+            <option value="WARN">ปานกลาง (80% - 94.9%)</option>
+            <option value="LOW">ต่ำกว่าเกณฑ์ (&lt; 80%)</option>
+          </select>
+        </div>
+
+        <!-- Searchable Coach Input + Export -->
+        <div class="flex flex-col gap-1.5">
+          <div class="relative">
+            <label for="globalCoachInput" class="block text-xs font-bold text-slate-600 mb-1">ค้นหาชื่อ / รหัส / เบอร์โค้ช</label>
+            <div class="relative flex items-center">
+              <input id="globalCoachInput" type="text" autocomplete="off" placeholder="พิมพ์ชื่อ/รหัส..." class="w-full border border-slate-300 rounded-xl pl-3 pr-7 py-2 text-xs sm:text-sm bg-white font-medium focus:border-blue-600 focus:outline-none" />
+              <button id="btnClearGlobalCoach" type="button" title="ล้างคำค้นหา" class="hidden absolute right-2 text-slate-400 hover:text-rose-600 px-1 text-base font-bold cursor-pointer">&times;</button>
+            </div>
+            <ul id="globalCoachDropdown" class="hidden combobox-dropdown absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl z-30 py-1 text-xs sm:text-sm"></ul>
           </div>
         </div>
       </div>
+
+      <div class="mt-3 pt-3 border-t border-blue-100 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-500">ส่งออกข้อมูลที่กรองอยู่เป็นไฟล์ Excel 3 ชีต (สถิติสะสมรายโค้ช, สถิติสะสมรายสายรถ, แนวโน้มรายวัน)</span>
+        <button id="btnExportSummaryXlsx" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer transition">
+          Export สถิติ (.xlsx)
+        </button>
+      </div>
     </section>
 
-    <!-- Section 3: Daily Progress Comparison Chart (Searchable Route & Employee Comboboxes) -->
+    <!-- Section 4: 5 KPI Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="card p-4 border-l-4 border-l-blue-600">
+        <div class="text-xs text-slate-500 font-semibold">จำนวนวันที่เลือก</div>
+        <div id="kpiDaysCount" class="text-2xl font-bold text-slate-900 mt-1">0 วัน</div>
+        <div id="kpiDaysRange" class="text-[11px] text-slate-400 mt-1">-</div>
+      </div>
+      <div class="card p-4 border-l-4 border-l-indigo-600">
+        <div class="text-xs text-slate-500 font-semibold">จำนวนสายรถที่พบ</div>
+        <div id="kpiRoutesCount" class="text-2xl font-bold text-indigo-700 mt-1">0 สาย</div>
+        <div id="kpiRoutesSub" class="text-[11px] text-slate-400 mt-1 truncate">ดึงอัตโนมัติจากข้อมูล</div>
+      </div>
+      <div class="card p-4 border-l-4 border-l-slate-700">
+        <div class="text-xs text-slate-500 font-semibold">จำนวนโค้ชในระบบ</div>
+        <div id="kpiCoachesCount" class="text-2xl font-bold text-slate-900 mt-1">0 คน</div>
+        <div id="kpiTripsTotal" class="text-[11px] text-slate-400 mt-1">รวม 0 เที่ยวเดี่ยว</div>
+      </div>
+      <div class="card p-4 border-l-4 border-l-amber-500">
+        <div class="text-xs text-slate-500 font-semibold">รอบทำได้ / เป้าหมาย</div>
+        <div id="kpiRoundsRatio" class="text-2xl font-bold text-slate-900 mt-1">0 / 0</div>
+        <div class="text-[11px] text-slate-400 mt-1">รอบรายงาน ชม.4 - ปลายทาง</div>
+      </div>
+      <div class="card p-4 border-l-4 border-l-emerald-600 col-span-2 lg:col-span-1">
+        <div class="text-xs text-slate-500 font-semibold">% ความสำเร็จเฉลี่ย (เป้า 95%)</div>
+        <div id="kpiAvgRate" class="text-2xl font-bold text-emerald-600 mt-1">0.0%</div>
+        <div id="kpiPerfBreakdown" class="text-[11px] text-slate-500 font-medium mt-1">ผ่าน ≥95%: 0 | ต่ำกว่า 95%: 0 คน</div>
+      </div>
+    </section>
+
+    <!-- Section 5: Daily Progress Comparison Chart -->
     <section id="dailyTrendSection" class="card p-5 border-t-4 border-t-blue-600">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-4">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">3. กราฟเปรียบเทียบความก้าวหน้า % KPI แต่ละวัน</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">4. กราฟเปรียบเทียบความก้าวหน้า % KPI แต่ละวัน</h2>
             <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">เส้นประสีแดง = เป้าหมาย 95%</span>
           </div>
           <p id="trendScopeSummary" class="text-xs sm:text-sm text-slate-500 mt-1">
-            ขอบเขตที่แสดง: ทุกสายรถ (ภาพรวม) • โค้ช: ทุกคน
+            ขอบเขตกราฟ: ทุกสายรถ (ภาพรวม) • พนักงาน: ทุกคน
           </p>
         </div>
 
-        <!-- Chart Controls: Searchable Route, Searchable Coach, Chart Type -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full lg:w-auto lg:min-w-[620px]">
-          <!-- Searchable Route Input -->
-          <div class="relative" id="trendRouteComboWrapper">
-            <label for="trendRouteSearchInput" class="block text-[11px] font-bold text-slate-600 mb-1">1. พิมพ์ค้นหา / เลือกสายรถ</label>
+        <!-- Dedicated Searchable Route & Coach Comboboxes + Chart Type -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full lg:w-auto lg:min-w-[630px]">
+          <!-- Route Combobox -->
+          <div class="relative">
+            <label for="trendRouteInput" class="block text-[11px] font-bold text-slate-600 mb-1">1. พิมพ์ค้นหา / เลือกสายรถ</label>
             <div class="relative flex items-center">
-              <input id="trendRouteSearchInput" type="text" autocomplete="off" placeholder="ทุกสายรถ (พิมพ์เลขสาย...)" class="w-full border border-slate-300 rounded-xl pl-3 pr-12 py-2 text-xs sm:text-sm bg-slate-50 font-semibold text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none" />
-              <button id="btnClearTrendRoute" type="button" title="ล้างสายรถ (แสดงทุกสาย)" class="hidden absolute right-6 text-slate-400 hover:text-rose-600 px-1 text-base font-bold cursor-pointer">&times;</button>
-              <button id="btnToggleTrendRouteList" type="button" title="เปิดรายการสายรถ" class="absolute right-2 text-slate-400 hover:text-slate-700 px-1 text-xs cursor-pointer">▼</button>
+              <input id="trendRouteInput" type="text" autocomplete="off" placeholder="ทุกสายรถ (พิมพ์เลขสาย...)" class="w-full border border-slate-300 rounded-xl pl-3 pr-11 py-2 text-xs sm:text-sm bg-slate-50 font-semibold text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none" />
+              <button id="btnClearTrendRoute" type="button" title="ล้างสายรถ" class="hidden absolute right-6 text-slate-400 hover:text-rose-600 px-1 text-base font-bold cursor-pointer">&times;</button>
+              <button id="btnToggleTrendRoute" type="button" title="เปิดรายการสายรถ" class="absolute right-2 text-slate-400 hover:text-slate-700 px-1 text-xs cursor-pointer">▼</button>
             </div>
             <input id="trendRouteValue" type="hidden" value="ALL" />
-            <ul id="trendRouteDropdownList" class="hidden combobox-dropdown absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl z-30 py-1 text-xs sm:text-sm"></ul>
+            <ul id="trendRouteDropdown" class="hidden combobox-dropdown absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl z-30 py-1 text-xs sm:text-sm"></ul>
           </div>
 
-          <!-- Searchable Employee/Coach Input -->
-          <div class="relative" id="trendCoachComboWrapper">
-            <label for="trendCoachSearchInput" class="block text-[11px] font-bold text-slate-600 mb-1">2. พิมพ์ค้นหา / เลือกชื่อพนักงาน</label>
+          <!-- Coach Combobox -->
+          <div class="relative">
+            <label for="trendCoachInput" class="block text-[11px] font-bold text-slate-600 mb-1">2. พิมพ์ค้นหา / เลือกพนักงาน</label>
             <div class="relative flex items-center">
-              <input id="trendCoachSearchInput" type="text" autocomplete="off" placeholder="ทุกคน (พิมพ์ชื่อหรือรหัส...)" class="w-full border border-slate-300 rounded-xl pl-3 pr-12 py-2 text-xs sm:text-sm bg-slate-50 font-semibold text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none" />
-              <button id="btnClearTrendCoach" type="button" title="ล้างชื่อพนักงาน (แสดงทุกคน)" class="hidden absolute right-6 text-slate-400 hover:text-rose-600 px-1 text-base font-bold cursor-pointer">&times;</button>
-              <button id="btnToggleTrendCoachList" type="button" title="เปิดรายชื่อพนักงาน" class="absolute right-2 text-slate-400 hover:text-slate-700 px-1 text-xs cursor-pointer">▼</button>
+              <input id="trendCoachInput" type="text" autocomplete="off" placeholder="ทุกคน (พิมพ์ชื่อหรือรหัส...)" class="w-full border border-slate-300 rounded-xl pl-3 pr-11 py-2 text-xs sm:text-sm bg-slate-50 font-semibold text-slate-800 focus:bg-white focus:border-blue-600 focus:outline-none" />
+              <button id="btnClearTrendCoach" type="button" title="ล้างพนักงาน" class="hidden absolute right-6 text-slate-400 hover:text-rose-600 px-1 text-base font-bold cursor-pointer">&times;</button>
+              <button id="btnToggleTrendCoach" type="button" title="เปิดรายชื่อพนักงาน" class="absolute right-2 text-slate-400 hover:text-slate-700 px-1 text-xs cursor-pointer">▼</button>
             </div>
             <input id="trendCoachValue" type="hidden" value="ALL" />
-            <ul id="trendCoachDropdownList" class="hidden combobox-dropdown absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl z-30 py-1 text-xs sm:text-sm"></ul>
+            <ul id="trendCoachDropdown" class="hidden combobox-dropdown absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl z-30 py-1 text-xs sm:text-sm"></ul>
           </div>
 
-          <!-- Chart Type Switcher + Reset -->
+          <!-- Chart Type Switcher -->
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="text-[11px] font-bold text-slate-600">3. รูปแบบกราฟ</label>
@@ -273,10 +369,10 @@
         </div>
       </div>
 
-      <!-- Trend Mini Summary Strip -->
-      <div id="trendMetricsStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+      <!-- Trend Metrics Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
         <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
-          <div class="text-[11px] text-slate-500">วันล่าสุด</div>
+          <div class="text-[11px] text-slate-500">วันล่าสุดในช่วงที่เลือก</div>
           <div id="trendLatestVal" class="text-base sm:text-lg font-bold text-slate-900">-</div>
         </div>
         <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
@@ -293,86 +389,13 @@
         </div>
       </div>
 
-      <!-- Canvas Container -->
+      <!-- Canvas -->
       <div class="relative h-72 sm:h-80 w-full">
         <canvas id="dailyProgressChartCanvas"></canvas>
       </div>
     </section>
 
-    <!-- Section 4: Main Filter & Export Controls -->
-    <section class="card p-4 sm:p-5">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-        <!-- Searchable Route Combobox -->
-        <div class="relative" id="mainRouteComboWrapper">
-          <label for="filterRouteSearchInput" class="block text-xs font-bold text-slate-600 mb-1">สายรถ (พิมพ์ค้นหาหรือเลือกสาย)</label>
-          <div class="relative flex items-center">
-            <input id="filterRouteSearchInput" type="text" autocomplete="off" placeholder="ทุกสายรถ (พิมพ์เลขสาย...)" class="w-full border border-slate-300 rounded-xl pl-3 pr-12 py-2 text-sm bg-white focus:border-blue-600 focus:outline-none" />
-            <button id="btnClearMainRoute" type="button" title="ล้างตัวกรองสายรถ" class="hidden absolute right-6 text-slate-400 hover:text-rose-600 px-1 text-base font-bold cursor-pointer">&times;</button>
-            <button id="btnToggleMainRouteList" type="button" title="เปิดรายการสายรถ" class="absolute right-2 text-slate-400 hover:text-slate-700 px-1 text-xs cursor-pointer">▼</button>
-          </div>
-          <input id="filterRouteValue" type="hidden" value="ALL" />
-          <ul id="mainRouteDropdownList" class="hidden combobox-dropdown absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl z-30 py-1 text-xs sm:text-sm"></ul>
-        </div>
-
-        <div>
-          <label for="filterPerfSelect" class="block text-xs font-bold text-slate-600 mb-1">ระดับความสำเร็จ (เป้า 95%)</label>
-          <select id="filterPerfSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white font-medium">
-            <option value="ALL">ทุกระดับ</option>
-            <option value="PASS95">ผ่านเกณฑ์ (≥ 95%)</option>
-            <option value="NEAR">ปานกลาง (80% - 94.9%)</option>
-            <option value="LOW">ต่ำกว่าเกณฑ์ (&lt; 80%)</option>
-          </select>
-        </div>
-
-        <!-- Searchable Coach Combobox -->
-        <div class="relative" id="mainCoachComboWrapper">
-          <label for="searchCoachInput" class="block text-xs font-bold text-slate-600 mb-1">ค้นหาชื่อ / รหัส / เบอร์โทรโค้ช</label>
-          <div class="relative flex items-center">
-            <input id="searchCoachInput" type="text" autocomplete="off" placeholder="พิมพ์ชื่อโค้ช, รหัส, เบอร์โทร..." class="w-full border border-slate-300 rounded-xl pl-3 pr-12 py-2 text-sm bg-white focus:border-blue-600 focus:outline-none" />
-            <button id="btnClearMainCoach" type="button" title="ล้างคำค้นหาพนักงาน" class="hidden absolute right-6 text-slate-400 hover:text-rose-600 px-1 text-base font-bold cursor-pointer">&times;</button>
-            <button id="btnToggleMainCoachList" type="button" title="เปิดรายชื่อพนักงาน" class="absolute right-2 text-slate-400 hover:text-slate-700 px-1 text-xs cursor-pointer">▼</button>
-          </div>
-          <ul id="mainCoachDropdownList" class="hidden combobox-dropdown absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl z-30 py-1 text-xs sm:text-sm"></ul>
-        </div>
-
-        <div>
-          <button id="btnExportSummaryXlsx" type="button" class="w-full px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm cursor-pointer transition">
-            Export สถิติ 3 ชีต (.xlsx)
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 5: 5 KPI Summary Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-      <div class="card p-4 border-l-4 border-l-blue-600">
-        <div class="text-xs text-slate-500 font-semibold">จำนวนวันที่บันทึก</div>
-        <div id="kpiDaysCount" class="text-2xl font-bold text-slate-900 mt-1">0 วัน</div>
-        <div id="kpiDaysRange" class="text-[11px] text-slate-400 mt-1">-</div>
-      </div>
-      <div class="card p-4 border-l-4 border-l-indigo-600">
-        <div class="text-xs text-slate-500 font-semibold">จำนวนสายรถที่พบ</div>
-        <div id="kpiRoutesCount" class="text-2xl font-bold text-indigo-700 mt-1">0 สาย</div>
-        <div id="kpiRoutesSub" class="text-[11px] text-slate-400 mt-1 truncate">ดึงอัตโนมัติจากข้อมูล</div>
-      </div>
-      <div class="card p-4 border-l-4 border-l-slate-700">
-        <div class="text-xs text-slate-500 font-semibold">จำนวนโค้ชและเที่ยวเดี่ยว</div>
-        <div id="kpiCoachesCount" class="text-2xl font-bold text-slate-900 mt-1">0 คน</div>
-        <div id="kpiTripsTotal" class="text-[11px] text-slate-400 mt-1">รวม 0 เที่ยวเดี่ยว</div>
-      </div>
-      <div class="card p-4 border-l-4 border-l-amber-500">
-        <div class="text-xs text-slate-500 font-semibold">รอบทำได้ / เป้าหมาย</div>
-        <div id="kpiRoundsRatio" class="text-2xl font-bold text-slate-900 mt-1">0 / 0</div>
-        <div id="kpiRoundsSub" class="text-[11px] text-slate-400 mt-1">รอบรายงาน ชม.4 - ปลายทาง</div>
-      </div>
-      <div class="card p-4 border-l-4 border-l-emerald-600 col-span-2 lg:col-span-1">
-        <div class="text-xs text-slate-500 font-semibold">% ความสำเร็จเฉลี่ย (เป้า 95%)</div>
-        <div id="kpiAvgRate" class="text-2xl font-bold text-emerald-600 mt-1">0.0%</div>
-        <div id="kpiPassCountSub" class="text-[11px] text-slate-500 font-medium mt-1">ผ่านเกณฑ์ ≥95%: 0 คน</div>
-      </div>
-    </section>
-
-    <!-- Section 6: Secondary Charts (Hourly & Route Breakdown) -->
+    <!-- Section 6: Secondary Charts (2-Column Grid) -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="card p-5">
         <h3 class="text-sm sm:text-base font-bold text-slate-800 mb-1">อัตราการส่งรายงานสำเร็จแยกตามชั่วโมง (ชม.4 - ชม.12)</h3>
@@ -394,8 +417,8 @@
     <section class="card p-5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-slate-800">4. ตารางอันดับสถิติ KPI สะสมรายพนักงานต้อนรับ (โค้ช)</h3>
-          <p class="text-xs text-slate-500">กดปุ่ม "กราฟรายวัน" เพื่อดูแนวโน้มรายวันของโค้ชคนนั้นบนกราฟด้านบน หรือกด "ดูประวัติ" เพื่อดูรายละเอียดรายเที่ยวและรายชั่วโมง</p>
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">5. ตารางสถิติ KPI สะสมรายพนักงานต้อนรับ (โค้ช)</h3>
+          <p class="text-xs text-slate-500">คลิกที่ชื่อโค้ชหรือปุ่ม <strong>"ดูประวัติ"</strong> เพื่อดูสถานะรายชั่วโมง หรือกด <strong>"กราฟรายวัน"</strong> เพื่อดูแนวโน้มรายวันบนกราฟด้านบน</p>
         </div>
         <span id="tableCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 self-start sm:self-auto">
           แสดง 0 คน
@@ -415,13 +438,13 @@
               <th class="py-3 px-3 font-semibold text-center">เที่ยวเดี่ยว</th>
               <th class="py-3 px-3 font-semibold text-center">ทำได้ / เป้าหมาย</th>
               <th class="py-3 px-3 font-semibold w-44">% ความสำเร็จ</th>
-              <th class="py-3 px-3 font-semibold text-center">เครื่องมือ</th>
+              <th class="py-3 px-3 font-semibold text-center">รายละเอียด</th>
             </tr>
           </thead>
           <tbody id="coachTableBody" class="divide-y divide-slate-100">
             <tr>
               <td colspan="10" class="py-10 text-center text-slate-400">
-                ยังไม่มีข้อมูลสถิติ — กรุณากด "โหลดข้อมูลตัวอย่าง 5 วัน" หรือนำเข้าไฟล์ Excel ประจำวัน
+                ยังไม่มีข้อมูลสถิติ — กรุณากด "โหลดข้อมูลตัวอย่าง 5 วัน (24-28 พ.ย. 2026)" หรือนำเข้าไฟล์ Excel รายวัน
               </td>
             </tr>
           </tbody>
@@ -429,11 +452,11 @@
       </div>
     </section>
 
-    <!-- Section 8: Route Cumulative Breakdown Table -->
+    <!-- Section 8: Dynamic Route Cumulative Breakdown Table -->
     <section class="card p-5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-slate-800">5. ตารางสรุปสถิติสะสมแยกตามสายรถ (ดึงทุกสายตามข้อมูลจริง)</h3>
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">6. ตารางสรุปสถิติสะสมแยกตามสายรถ (ดึงทุกสายตามข้อมูลจริง)</h3>
           <p class="text-xs text-slate-500">รวมทุกสายรถที่มีเที่ยว พขร. เดี่ยวในไฟล์ที่นำเข้า ไม่จำกัดเฉพาะ 11 สายเดิม</p>
         </div>
         <span id="routeTableBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 self-start sm:self-auto">
@@ -462,7 +485,7 @@
     </section>
   </main>
 
-  <!-- Modal 1: Coach Drill-down History Modal -->
+  <!-- Individual Coach History Modal -->
   <div id="coachModal" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -472,41 +495,424 @@
         </div>
         <button id="btnCloseModal" type="button" class="text-slate-300 hover:text-white text-2xl leading-none px-2 cursor-pointer">&times;</button>
       </div>
+      <div class="px-6 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-3 text-xs">
+        <span class="font-semibold text-slate-600">คำอธิบายสีสถานะ:</span>
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold">● สีเขียว = ส่งรายงานสำเร็จ</span>
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 font-semibold">● สีแดง = ขาดส่ง / ไม่ครบ</span>
+      </div>
       <div id="modalCoachBody" class="p-6 overflow-y-auto space-y-5 text-sm"></div>
-    </div>
-  </div>
-
-  <!-- Modal 2: Duplicate Date Confirmation Modal -->
-  <div id="dupDateModal" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200 space-y-4">
-      <h3 class="text-base font-bold text-slate-900">พบข้อมูลของวันที่นี้ในระบบอยู่แล้ว</h3>
-      <p id="dupDateMessage" class="text-sm text-slate-600"></p>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="btnDupSkip" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 cursor-pointer">ข้าม (เก็บของเดิม)</button>
-        <button id="btnDupOverwrite" type="button" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 cursor-pointer">เขียนทับข้อมูลวันนี้</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 3: Clear All Data Confirmation Modal -->
-  <div id="clearAllModal" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200 space-y-4">
-      <h3 class="text-base font-bold text-rose-700">ยืนยันการล้างข้อมูลทั้งหมด?</h3>
-      <p class="text-sm text-slate-600">ข้อมูลสถิติสะสมทุกวันที่บันทึกไว้ในเครื่องนี้จะถูกลบออกทั้งหมด (ควรสำรองข้อมูลเป็น .json ก่อนหากต้องการเก็บไว้)</p>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="btnCancelClearAll" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 cursor-pointer">ยกเลิก</button>
-        <button id="btnConfirmClearAll" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 cursor-pointer">ยืนยันลบทั้งหมด</button>
-      </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // DATA AGGREGATION & FILTERING (WITH FLEXIBLE START/END DATE RANGE)
+    // CONSTANTS & APPLICATION STATE
+    // =========================================================================
+    const DB_NAME = 'CoachCumulativeKpiDB_v3';
+    const STORE_NAME = 'daily_records';
+    const ALL_HOURS = ['ชม.4', 'ชม.5', 'ชม.6', 'ชม.7', 'ชม.8', 'ชม.9', 'ชม.10', 'ชม.11', 'ชม.12'];
+    const TARGET_KPI_PCT = 95;
+
+    let db = null;
+    let useMemoryFallback = false;
+    let memoryStoreMap = new Map();
+    let allDailyRecords = [];
+    let pendingImportPayload = null;
+
+    let dailyChartType = 'line';
+    let dailyProgressChartInstance = null;
+    let hourlyChartInstance = null;
+    let routeChartInstance = null;
+
+    let cachedAllRoutes = [];
+    let cachedAllCoaches = [];
+    let cachedTrendCoaches = [];
+
+    // =========================================================================
+    // INDEXEDDB + SAFE IN-MEMORY FALLBACK
+    // =========================================================================
+    function openDB() {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) {
+            useMemoryFallback = true;
+            resolve(null);
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains(STORE_NAME)) {
+              database.createObjectStore(STORE_NAME, { keyPath: 'date' });
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => {
+            useMemoryFallback = true;
+            resolve(null);
+          };
+        } catch (err) {
+          useMemoryFallback = true;
+          resolve(null);
+        }
+      });
+    }
+
+    function getAllRecordsFromDB() {
+      if (useMemoryFallback || !db) {
+        return Promise.resolve(
+          Array.from(memoryStoreMap.values()).sort((a, b) => a.date.localeCompare(b.date))
+        );
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const rows = (req.result || []).sort((a, b) => a.date.localeCompare(b.date));
+            resolve(rows);
+          };
+          req.onerror = () => resolve([]);
+        } catch (err) {
+          resolve(Array.from(memoryStoreMap.values()).sort((a, b) => a.date.localeCompare(b.date)));
+        }
+      });
+    }
+
+    function putRecordToDB(record) {
+      memoryStoreMap.set(record.date, record);
+      if (useMemoryFallback || !db) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.put(record);
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        } catch (err) {
+          resolve();
+        }
+      });
+    }
+
+    function deleteRecordFromDB(dateStr) {
+      memoryStoreMap.delete(dateStr);
+      if (useMemoryFallback || !db) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.delete(dateStr);
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        } catch (err) {
+          resolve();
+        }
+      });
+    }
+
+    function clearAllRecordsInDB() {
+      memoryStoreMap.clear();
+      if (useMemoryFallback || !db) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        } catch (err) {
+          resolve();
+        }
+      });
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION HELPER (NO alert() USED)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const wrap = document.getElementById('statusToast');
+      const inner = document.getElementById('statusToastInner');
+      const textEl = document.getElementById('statusToastText');
+      if (!wrap || !inner || !textEl) return;
+
+      textEl.textContent = message;
+      inner.className = 'rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between shadow-sm border';
+      if (type === 'error') {
+        inner.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+      } else if (type === 'info') {
+        inner.classList.add('bg-blue-50', 'text-blue-800', 'border-blue-200');
+      } else {
+        inner.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+      }
+      wrap.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // PARSING & NORMALIZATION HELPERS
+    // =========================================================================
+    function parseCoachIdentity(rawCoach) {
+      const cleaned = String(rawCoach || '').trim();
+      if (!cleaned || cleaned === '-') {
+        return { id: '-', name: 'ไม่ระบุโค้ช', phone: '-', raw: cleaned };
+      }
+      const phoneMatch = cleaned.match(/\(([0-9\-\s]{8,15})\)/);
+      const phone = phoneMatch ? phoneMatch[1].trim() : '-';
+      const withoutPhone = cleaned.replace(/\([0-9\-\s]{8,15}\)/g, '').trim();
+      const idMatch = withoutPhone.match(/^([0-9]+-[0-9A-Za-z]+)\s+(.+)$/);
+      if (idMatch) {
+        return { id: idMatch[1].trim(), name: idMatch[2].trim(), phone, raw: cleaned };
+      }
+      return { id: '-', name: withoutPhone || cleaned, phone, raw: cleaned };
+    }
+
+    function extractDateFromFilename(filename) {
+      const m = String(filename || '').match(/(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function formatShortThaiDate(isoDate) {
+      if (!isoDate || !isoDate.includes('-')) return isoDate;
+      const parts = isoDate.split('-');
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const day = parseInt(parts[2], 10);
+      const mIdx = parseInt(parts[1], 10) - 1;
+      return `${day} ${months[mIdx] || parts[1]}`;
+    }
+
+    function parseNumberSafe(val, fallback = 0) {
+      if (typeof val === 'number' && !isNaN(val)) return val;
+      const num = parseFloat(String(val || '').replace(/[^0-9.-]/g, ''));
+      return isNaN(num) ? fallback : num;
+    }
+
+    function normalizeRouteKey(rawRoute, fullRoute) {
+      const s = String(rawRoute || fullRoute || '').trim();
+      if (!s) return 'ไม่ระบุสาย';
+      const compound = s.match(/^(\d+-\d+)/);
+      if (compound && (compound[1] === '34-2' || compound[1] === '929-2')) {
+        return compound[1];
+      }
+      const leadingNum = s.match(/^(\d+)/);
+      if (leadingNum) return leadingNum[1];
+      return s.split(/\s+/)[0] || s;
+    }
+
+    // CRITICAL HOURLY STATUS CLASSIFIER:
+    // Completed entries (including timestamped check-ins like "23:57 (ผ้าเย็น)", "00:51 (พูดคุย)", "ส่งแล้ว", "✓") => 'SUCCESS' (GREEN)
+    // Missed entries ("ขาดส่ง", "ไม่ครบ", "ไม่ส่ง", "ยังไม่ได้ส่ง") => 'MISSED' (RED)
+    function classifyHourlyStatus(rawVal) {
+      const s = String(rawVal || '').trim();
+      if (!s || s === '-' || s === '—' || s.includes('ไม่ต้องส่ง')) {
+        return 'NOT_REQUIRED';
+      }
+      const lower = s.toLowerCase();
+      if (
+        s.includes('ขาดส่ง') ||
+        s.includes('ไม่ครบ') ||
+        s.includes('ไม่ส่ง') ||
+        s.includes('ยังไม่ได้ส่ง') ||
+        s.includes('0/1') ||
+        lower.includes('missed')
+      ) {
+        return 'MISSED';
+      }
+      return 'SUCCESS';
+    }
+
+    function parseWorkbookToDailyRecord(workbook, fileName, overrideDate = null) {
+      const dateStr = overrideDate || extractDateFromFilename(fileName);
+      const sheetNames = workbook.SheetNames || [];
+
+      const tripSheetName = sheetNames.find(n => n.includes('เปรียบเทียบรายเที่ยว')) || sheetNames[0];
+      const routeSheetName = sheetNames.find(n => n.includes('สรุปรายสายรถ'));
+      const coachSheetName = sheetNames.find(n => n.includes('สรุปรายโค้ช'));
+
+      let trips = [];
+      const routeMetaMap = {};
+
+      if (routeSheetName) {
+        const rRows = XLSX.utils.sheet_to_json(workbook.Sheets[routeSheetName], { defval: '' });
+        rRows.forEach(r => {
+          const rk = normalizeRouteKey(r['สายหลัก'], r['เส้นทาง']);
+          if (rk && rk !== 'ไม่ระบุสาย') {
+            routeMetaMap[rk] = {
+              route: rk,
+              routeName: String(r['เส้นทาง'] || rk).trim(),
+              driveHours: parseNumberSafe(r['ระยะเวลาวิ่ง (ชม.)'] || r['ชั่วโมงวิ่ง (ชม.)'], 0)
+            };
+          }
+        });
+      }
+
+      if (tripSheetName) {
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[tripSheetName], { defval: '' });
+        trips = rows
+          .filter(r => String(r['โค้ช (พนักงานต้อนรับ)'] || r['ชื่อโค้ช'] || r['สายหลัก'] || '').trim() !== '')
+          .map(r => {
+            const rawCoach = r['โค้ช (พนักงานต้อนรับ)'] || r['ชื่อโค้ช'] || '';
+            const coachInfo = parseCoachIdentity(rawCoach);
+            const rawRouteMain = String(r['สายหลัก'] || '').trim();
+            const fullRoute = String(r['เส้นทางเต็ม'] || r['เส้นทาง'] || rawRouteMain || '').trim();
+            const routeKey = normalizeRouteKey(rawRouteMain, fullRoute);
+            const driveHours = parseNumberSafe(
+              r['ชั่วโมงวิ่ง (ชม.)'] || r['ระยะเวลาวิ่ง (ชม.)'] || (routeMetaMap[routeKey] && routeMetaMap[routeKey].driveHours),
+              0
+            );
+            const target = parseNumberSafe(r['เป้าหมาย (รอบ)'], 0);
+            const done = parseNumberSafe(r['ทำได้ (รอบ)'], 0);
+
+            if (!routeMetaMap[routeKey]) {
+              routeMetaMap[routeKey] = { route: routeKey, routeName: fullRoute, driveHours };
+            }
+
+            const hourStatus = {};
+            ALL_HOURS.forEach(h => {
+              const matchedKey = Object.keys(r).find(k => k.startsWith(h));
+              if (matchedKey) {
+                hourStatus[h] = String(r[matchedKey] || '').trim();
+              }
+            });
+
+            return {
+              date: dateStr,
+              route: routeKey,
+              fullRoute,
+              busNo: String(r['เบอร์รถ'] || '-').trim(),
+              tripTime: String(r['เที่ยวเวลา (≥18:00)'] || r['เที่ยวเวลา'] || '-').trim(),
+              driver: String(r['พขร. (เที่ยวเดี่ยว)'] || '-').trim(),
+              coachKey: `${coachInfo.id}|${coachInfo.name}|${coachInfo.phone}`,
+              coachId: coachInfo.id,
+              coachName: coachInfo.name,
+              coachPhone: coachInfo.phone,
+              driveHours,
+              target,
+              done,
+              hourStatus
+            };
+          });
+      }
+
+      if (trips.length === 0 && coachSheetName) {
+        const cRows = XLSX.utils.sheet_to_json(workbook.Sheets[coachSheetName], { defval: '' });
+        trips = cRows
+          .filter(r => String(r['ชื่อโค้ช'] || '').trim() !== '')
+          .map((r, idx) => {
+            const coachInfo = parseCoachIdentity(r['ชื่อโค้ช']);
+            return {
+              date: dateStr,
+              route: 'รวมทุกสาย',
+              fullRoute: 'สรุปรายโค้ช',
+              busNo: '-',
+              tripTime: `สรุป #${idx + 1}`,
+              driver: '-',
+              coachKey: `${coachInfo.id}|${coachInfo.name}|${coachInfo.phone}`,
+              coachId: coachInfo.id,
+              coachName: coachInfo.name,
+              coachPhone: coachInfo.phone,
+              driveHours: 0,
+              target: parseNumberSafe(r['รอบเป้าหมาย'], 0),
+              done: parseNumberSafe(r['รอบที่ส่งแล้ว'], 0),
+              hourStatus: {}
+            };
+          });
+      }
+
+      return {
+        date: dateStr,
+        fileName,
+        importedAt: new Date().toISOString(),
+        tripsCount: trips.length,
+        routesDetected: Object.values(routeMetaMap),
+        trips
+      };
+    }
+
+    // =========================================================================
+    // 5-DAY SAMPLE DATA GENERATOR (2026-11-24 TO 2026-11-28)
+    // =========================================================================
+    function buildFiveDaySampleRecords() {
+      const sampleDays = [
+        {
+          date: '2026-11-24',
+          trips: [
+            { route: '20', fullRoute: '20-1 กท. - ขก.', busNo: '20-141-BG+', tripTime: '19:15', driver: '1-10548 สมชาย กลิ่นจันทร์', coachId: '2-9098', coachName: 'สนธยา วงค์คำสา', coachPhone: '0952154153', driveHours: 5, target: 2, done: 1, hourStatus: { 'ชม.4': '23:18 (ผ้าเย็น)', 'ชม.5': 'ขาดส่ง' } },
+            { route: '18', fullRoute: '18-2 กท.-บนดต.-ชม.', busNo: '18-174-BG+', tripTime: '20:45', driver: '1-9870 อมรเทพ น้ำดอกไม้', coachId: '2-11372', coachName: 'สุธารินี ชาวสองคอน', coachPhone: '0627317565', driveHours: 8, target: 5, done: 4, hourStatus: { 'ชม.4': '00:46 (ผ้าเย็น)', 'ชม.5': '01:48 (พูดคุย)', 'ชม.6': '02:50 (ผ้าเย็น)', 'ชม.7': '03:49 (พูดคุย)', 'ชม.8': 'ขาดส่ง' } },
+            { route: '926', fullRoute: '926 กท.-ศก.', busNo: '926-012-BG+', tripTime: '20:00', driver: '1-8891 ประสิทธิ์ ทองดี', coachId: '2-10430', coachName: 'ทักษ์ดนัย อุณวงค์', coachPhone: '0614768229', driveHours: 7, target: 4, done: 3, hourStatus: { 'ชม.4': '00:02 (ผ้าเย็น)', 'ชม.5': '01:05 (พูดคุย)', 'ชม.6': '02:01 (ผ้าเย็น)', 'ชม.7': 'ขาดส่ง' } },
+            { route: '34-2', fullRoute: '34-2 กท.-กันทรลักษ์', busNo: '34-015-BG+', tripTime: '21:15', driver: '1-7741 อนุชา แสงทอง', coachId: '2-8857', coachName: 'ปิยะนันทน์ คัมภิรานนท์', coachPhone: '0958871122', driveHours: 7, target: 4, done: 4, hourStatus: { 'ชม.4': '01:18 (ผ้าเย็น)', 'ชม.5': '02:16 (พูดคุย)', 'ชม.6': '03:17 (ผ้าเย็น)', 'ชม.7': '04:15 (พูดคุย)' } }
+          ]
+        },
+        {
+          date: '2026-11-25',
+          trips: [
+            { route: '20', fullRoute: '20-1 กท. - ขก.', busNo: '20-108-BG+', tripTime: '21:30', driver: '1-9812 วีระชัย สุขเกษม', coachId: '2-9098', coachName: 'สนธยา วงค์คำสา', coachPhone: '0952154153', driveHours: 5, target: 2, done: 2, hourStatus: { 'ชม.4': '01:32 (ผ้าเย็น)', 'ชม.5': '02:35 (พูดคุย)' } },
+            { route: '18', fullRoute: '18-1 กท.-ชม.', busNo: '18-120-BG+', tripTime: '20:00', driver: '1-8120 เกรียงไกร พูนสุข', coachId: '2-11372', coachName: 'สุธารินี ชาวสองคอน', coachPhone: '0627317565', driveHours: 8, target: 5, done: 4, hourStatus: { 'ชม.4': '00:05 (ผ้าเย็น)', 'ชม.5': '01:02 (พูดคุย)', 'ชม.6': '02:04 (ผ้าเย็น)', 'ชม.7': '03:01 (พูดคุย)', 'ชม.8': 'ขาดส่ง' } },
+            { route: '98', fullRoute: '98-1 กท. - อบ.', busNo: '98-022-BG+', tripTime: '19:55', driver: '1-8910 วิชัย รักงาน', coachId: '2-9941', coachName: 'วิโรบล สุ่มมาตย์', coachPhone: '0993352918', driveHours: 7, target: 4, done: 4, hourStatus: { 'ชม.4': '23:57 (ผ้าเย็น)', 'ชม.5': '00:51 (พูดคุย)', 'ชม.6': '01:52 (ผ้าเย็น)', 'ชม.7': '02:52 (พูดคุย)' } },
+            { route: '936', fullRoute: '936 กท.- จกร. - บร.', busNo: '936-005-BG+', tripTime: '21:00', driver: '1-9210 สมเกียรติ ใจดี', coachId: '2-9075', coachName: 'จีรภา แฝงบุญ', coachPhone: '0920012768', driveHours: 6, target: 3, done: 2, hourStatus: { 'ชม.4': '01:04 (ผ้าเย็น)', 'ชม.5': '02:03 (พูดคุย)', 'ชม.6': 'ขาดส่ง' } }
+          ]
+        },
+        {
+          date: '2026-11-26',
+          trips: [
+            { route: '20', fullRoute: '20-2 กท.-ขก.', busNo: '20-115-BG+', tripTime: '20:30', driver: '1-10548 สมชาย กลิ่นจันทร์', coachId: '2-11393', coachName: 'ศิริญญา แก้วสมบัติ', coachPhone: '0655783929', driveHours: 5, target: 2, done: 2, hourStatus: { 'ชม.4': '00:31 (ผ้าเย็น)', 'ชม.5': '01:33 (พูดคุย)' } },
+            { route: '18', fullRoute: '18-2 กท.-บนดต.-ชม.', busNo: '18-174-BG+', tripTime: '20:45', driver: '1-9870 อมรเทพ น้ำดอกไม้', coachId: '2-11372', coachName: 'สุธารินี ชาวสองคอน', coachPhone: '0627317565', driveHours: 8, target: 5, done: 5, hourStatus: { 'ชม.4': '00:45 (ผ้าเย็น)', 'ชม.5': '01:46 (พูดคุย)', 'ชม.6': '02:48 (ผ้าเย็น)', 'ชม.7': '03:45 (พูดคุย)', 'ชม.8': '04:49 (ผ้าเย็น)' } },
+            { route: '926', fullRoute: '926 กท.-ศก.', busNo: '926-012-BG+', tripTime: '20:00', driver: '1-8891 ประสิทธิ์ ทองดี', coachId: '2-10430', coachName: 'ทักษ์ดนัย อุณวงค์', coachPhone: '0614768229', driveHours: 7, target: 4, done: 4, hourStatus: { 'ชม.4': '00:01 (ผ้าเย็น)', 'ชม.5': '01:00 (พูดคุย)', 'ชม.6': '02:02 (ผ้าเย็น)', 'ชม.7': '03:03 (พูดคุย)' } },
+            { route: '31', fullRoute: '31-1 กท.-สุรินทร์', busNo: '31-008-BG+', tripTime: '21:10', driver: '1-7650 สมศักดิ์ ศรีสุข', coachId: '2-8857', coachName: 'ปิยะนันทน์ คัมภิรานนท์', coachPhone: '0958871122', driveHours: 6, target: 3, done: 3, hourStatus: { 'ชม.4': '01:12 (ผ้าเย็น)', 'ชม.5': '02:14 (พูดคุย)', 'ชม.6': '03:11 (ผ้าเย็น)' } }
+          ]
+        },
+        {
+          date: '2026-11-27',
+          trips: [
+            { route: '20', fullRoute: '20-1 กท. - ขก.', busNo: '20-141-BG+', tripTime: '19:15', driver: '1-10548 สมชาย กลิ่นจันทร์', coachId: '2-9098', coachName: 'สนธยา วงค์คำสา', coachPhone: '0952154153', driveHours: 5, target: 2, done: 2, hourStatus: { 'ชม.4': '23:16 (ผ้าเย็น)', 'ชม.5': '00:15 (พูดคุย)' } },
+            { route: '98', fullRoute: '98-2 อบ. -ดอด. - กท.', busNo: '98-022-BG+', tripTime: '19:05', driver: '1-8910 วิชัย รักงาน', coachId: '2-9941', coachName: 'วิโรบล สุ่มมาตย์', coachPhone: '0993352918', driveHours: 7, target: 4, done: 4, hourStatus: { 'ชม.4': '23:06 (ผ้าเย็น)', 'ชม.5': '00:06 (พูดคุย)', 'ชม.6': '01:08 (ผ้าเย็น)', 'ชม.7': '02:11 (พูดคุย)' } },
+            { route: '936', fullRoute: '936 กท.- จกร. - บร.', busNo: '936-005-BG+', tripTime: '21:00', driver: '1-9210 สมเกียรติ ใจดี', coachId: '2-9075', coachName: 'จีรภา แฝงบุญ', coachPhone: '0920012768', driveHours: 6, target: 3, done: 3, hourStatus: { 'ชม.4': '01:01 (ผ้าเย็น)', 'ชม.5': '02:02 (พูดคุย)', 'ชม.6': '03:00 (ผ้าเย็น)' } },
+            { route: '18', fullRoute: '18-1 กท.-ชม.', busNo: '18-120-BG+', tripTime: '20:00', driver: '1-8120 เกรียงไกร พูนสุข', coachId: '2-11393', coachName: 'ศิริญญา แก้วสมบัติ', coachPhone: '0655783929', driveHours: 8, target: 5, done: 4, hourStatus: { 'ชม.4': '00:03 (ผ้าเย็น)', 'ชม.5': '01:04 (พูดคุย)', 'ชม.6': '02:02 (ผ้าเย็น)', 'ชม.7': '03:01 (พูดคุย)', 'ชม.8': 'ขาดส่ง' } }
+          ]
+        },
+        {
+          date: '2026-11-28',
+          trips: [
+            { route: '20', fullRoute: '20-1 กท. - ขก.', busNo: '20-141-BG+', tripTime: '19:15', driver: '1-10548 สมชาย กลิ่นจันทร์', coachId: '2-9098', coachName: 'สนธยา วงค์คำสา', coachPhone: '0952154153', driveHours: 5, target: 2, done: 2, hourStatus: { 'ชม.4': '23:15 (ผ้าเย็น)', 'ชม.5': '00:16 (พูดคุย)' } },
+            { route: '20', fullRoute: '20-1 กท. - ขก.', busNo: '20-108-BG+', tripTime: '21:30', driver: '1-9812 วีระชัย สุขเกษม', coachId: '2-11393', coachName: 'ศิริญญา แก้วสมบัติ', coachPhone: '0655783929', driveHours: 5, target: 2, done: 2, hourStatus: { 'ชม.4': '01:31 (ผ้าเย็น)', 'ชม.5': '02:30 (พูดคุย)' } },
+            { route: '18', fullRoute: '18-2 กท.-บนดต.-ชม.', busNo: '18-174-BG+', tripTime: '20:45', driver: '1-9870 อมรเทพ น้ำดอกไม้', coachId: '2-11372', coachName: 'สุธารินี ชาวสองคอน', coachPhone: '0627317565', driveHours: 8, target: 5, done: 5, hourStatus: { 'ชม.4': '00:46 (ผ้าเย็น)', 'ชม.5': '01:45 (พูดคุย)', 'ชม.6': '02:47 (ผ้าเย็น)', 'ชม.7': '03:46 (พูดคุย)', 'ชม.8': '04:48 (ผ้าเย็น)' } },
+            { route: '926', fullRoute: '926 กท.-ศก.', busNo: '926-012-BG+', tripTime: '20:00', driver: '1-8891 ประสิทธิ์ ทองดี', coachId: '2-10430', coachName: 'ทักษ์ดนัย อุณวงค์', coachPhone: '0614768229', driveHours: 7, target: 4, done: 4, hourStatus: { 'ชม.4': '00:01 (ผ้าเย็น)', 'ชม.5': '01:02 (พูดคุย)', 'ชม.6': '02:00 (ผ้าเย็น)', 'ชม.7': '03:02 (พูดคุย)' } },
+            { route: '34-2', fullRoute: '34-2 กท.-กันทรลักษ์', busNo: '34-015-BG+', tripTime: '21:15', driver: '1-7741 อนุชา แสงทอง', coachId: '2-8857', coachName: 'ปิยะนันทน์ คัมภิรานนท์', coachPhone: '0958871122', driveHours: 7, target: 4, done: 4, hourStatus: { 'ชม.4': '01:16 (ผ้าเย็น)', 'ชม.5': '02:15 (พูดคุย)', 'ชม.6': '03:16 (ผ้าเย็น)', 'ชม.7': '04:16 (พูดคุย)' } }
+          ]
+        }
+      ];
+
+      return sampleDays.map(day => {
+        const trips = day.trips.map(t => ({
+          ...t,
+          date: day.date,
+          coachKey: `${t.coachId}|${t.coachName}|${t.coachPhone}`
+        }));
+        const routeSet = new Set(trips.map(t => t.route));
+        return {
+          date: day.date,
+          fileName: `KPI_ดูแล_พขร_เที่ยวเดี่ยว_${day.date}.xlsx (ตัวอย่าง)`,
+          importedAt: new Date().toISOString(),
+          tripsCount: trips.length,
+          routesDetected: Array.from(routeSet).map(r => ({ route: r, routeName: `สาย ${r}`, driveHours: 6 })),
+          trips
+        };
+      });
+    }
+
+    // =========================================================================
+    // DATE RANGE & FILTERING ENGINE
     // =========================================================================
     function getNormalizedDateRange() {
-      let startDate = document.getElementById('filterStartDateInput').value || '';
-      let endDate = document.getElementById('filterEndDateInput').value || '';
+      let startDate = document.getElementById('filterStartDate').value || '';
+      let endDate = document.getElementById('filterEndDate').value || '';
       if (startDate && endDate && startDate > endDate) {
         const tmp = startDate;
         startDate = endDate;
@@ -515,7 +921,7 @@
       return { startDate, endDate };
     }
 
-    function getRecordsInSelectedDateRange() {
+    function getRecordsInDateRange() {
       const { startDate, endDate } = getNormalizedDateRange();
       const sorted = [...allDailyRecords].sort((a, b) => a.date.localeCompare(b.date));
       if (!startDate && !endDate) return sorted;
@@ -526,63 +932,58 @@
       });
     }
 
-    function applyDatePreset(presetKey) {
-      const startInp = document.getElementById('filterStartDateInput');
-      const endInp = document.getElementById('filterEndDateInput');
+    function applyPeriodPreset(preset) {
+      const startInp = document.getElementById('filterStartDate');
+      const endInp = document.getElementById('filterEndDate');
       const sorted = [...allDailyRecords].sort((a, b) => a.date.localeCompare(b.date));
 
-      if (presetKey === 'ALL' || sorted.length === 0) {
+      if (preset === 'ALL' || sorted.length === 0) {
         startInp.value = '';
         endInp.value = '';
         return;
       }
 
-      if (presetKey === 'CUSTOM') {
+      if (preset === 'CUSTOM') {
         if (!startInp.value) startInp.value = sorted[0].date;
         if (!endInp.value) endInp.value = sorted[sorted.length - 1].date;
         return;
       }
 
-      const daysMap = { LAST_7: 7, LAST_15: 15, LAST_30: 30 };
-      const spanDays = daysMap[presetKey];
-      if (spanDays) {
+      const daysMap = { '7D': 7, '15D': 15, '30D': 30 };
+      const span = daysMap[preset];
+      if (span) {
         const latestStr = sorted[sorted.length - 1].date;
-        const latestDate = new Date(latestStr + 'T00:00:00');
-        const fromDate = new Date(latestDate);
-        fromDate.setDate(fromDate.getDate() - (spanDays - 1));
-        const fromStr = fromDate.toISOString().slice(0, 10);
+        const latestDt = new Date(latestStr + 'T00:00:00');
+        const fromDt = new Date(latestDt);
+        fromDt.setDate(fromDt.getDate() - (span - 1));
+        const fromStr = fromDt.toISOString().slice(0, 10);
         startInp.value = fromStr < sorted[0].date ? sorted[0].date : fromStr;
         endInp.value = latestStr;
-        return;
       }
-
-      // Single saved date selected from dropdown
-      startInp.value = presetKey;
-      endInp.value = presetKey;
     }
 
-    function updateDateRangeBadge() {
-      const badge = document.getElementById('activeDateRangeBadge');
+    function updateRangePill() {
+      const pill = document.getElementById('activeRangePill');
       const { startDate, endDate } = getNormalizedDateRange();
       if (!startDate && !endDate) {
-        badge.textContent = allDailyRecords.length > 0
+        pill.textContent = allDailyRecords.length > 0
           ? `แสดงทุกวันที่บันทึก (${allDailyRecords.length} วัน)`
           : 'แสดงทุกวันที่บันทึก';
       } else if (startDate && endDate && startDate === endDate) {
-        badge.textContent = `เฉพาะวันที่ ${startDate}`;
+        pill.textContent = `เฉพาะวันที่ ${startDate}`;
       } else if (startDate && endDate) {
-        badge.textContent = `ช่วงวันที่ ${startDate} ถึง ${endDate}`;
+        pill.textContent = `ช่วงวันที่ ${startDate} ถึง ${endDate}`;
       } else if (startDate) {
-        badge.textContent = `ตั้งแต่วันที่ ${startDate} เป็นต้นไป`;
+        pill.textContent = `ตั้งแต่วันที่ ${startDate} เป็นต้นไป`;
       } else {
-        badge.textContent = `จนถึงวันที่ ${endDate}`;
+        pill.textContent = `จนถึงวันที่ ${endDate}`;
       }
     }
 
     function getFilteredTrips() {
-      const selectedRoute = document.getElementById('filterRouteValue').value || 'ALL';
-      const query = document.getElementById('searchCoachInput').value.trim().toLowerCase();
-      const sourceRecords = getRecordsInSelectedDateRange();
+      const selectedRoute = document.getElementById('globalRouteValue').value || 'ALL';
+      const query = document.getElementById('globalCoachInput').value.trim().toLowerCase();
+      const sourceRecords = getRecordsInDateRange();
 
       const trips = [];
       sourceRecords.forEach(rec => {
@@ -625,15 +1026,14 @@
         entry.trips.push(t);
       });
 
-      return Array.from(map.values()).map(c => {
-        const rate = c.target > 0 ? (c.done / c.target) * 100 : 0;
-        return {
+      return Array.from(map.values())
+        .map(c => ({
           ...c,
           daysCount: c.datesSet.size,
           routesList: Array.from(c.routesSet).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
-          rate
-        };
-      }).sort((a, b) => b.rate - a.rate || b.done - a.done || a.coachName.localeCompare(b.coachName, 'th'));
+          rate: c.target > 0 ? (c.done / c.target) * 100 : 0
+        }))
+        .sort((a, b) => b.rate - a.rate || b.done - a.done || a.coachName.localeCompare(b.coachName, 'th'));
     }
 
     function aggregateRoutes(trips) {
@@ -663,30 +1063,11 @@
     }
 
     // =========================================================================
-    // FILTER OPTIONS & SEARCHABLE COMBOBOX RENDERERS
+    // SEARCHABLE COMBOBOX HELPERS
     // =========================================================================
-    function refreshFilterOptions() {
-      const presetSel = document.getElementById('filterDatePresetSelect');
-      const prevPreset = presetSel.value;
-      presetSel.innerHTML = `
-        <option value="ALL">ทั้งหมด (สะสมทุกวัน)</option>
-        <option value="LAST_7">7 วันล่าสุด</option>
-        <option value="LAST_15">15 วันล่าสุด</option>
-        <option value="LAST_30">30 วันล่าสุด</option>
-        <option value="CUSTOM">กำหนดช่วงวันที่เอง</option>
-      `;
-      allDailyRecords.forEach(r => {
-        const opt = document.createElement('option');
-        opt.value = r.date;
-        opt.textContent = `เฉพาะวันที่ ${r.date} (${r.tripsCount} เที่ยว)`;
-        presetSel.appendChild(opt);
-      });
-      if ([...presetSel.options].some(o => o.value === prevPreset)) {
-        presetSel.value = prevPreset;
-      }
-
-      const startInp = document.getElementById('filterStartDateInput');
-      const endInp = document.getElementById('filterEndDateInput');
+    function refreshComboboxCaches() {
+      const startInp = document.getElementById('filterStartDate');
+      const endInp = document.getElementById('filterEndDate');
       if (allDailyRecords.length > 0) {
         const minDate = allDailyRecords[0].date;
         const maxDate = allDailyRecords[allDailyRecords.length - 1].date;
@@ -703,7 +1084,7 @@
 
       const routeSet = new Set();
       const coachMap = new Map();
-      const scopedRecords = getRecordsInSelectedDateRange();
+      const scopedRecords = getRecordsInDateRange();
 
       scopedRecords.forEach(rec => {
         (rec.trips || []).forEach(t => {
@@ -728,31 +1109,31 @@
         .map(c => ({ ...c, routesArr: Array.from(c.routes).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) }))
         .sort((a, b) => a.coachName.localeCompare(b.coachName, 'th'));
 
-      const mainRouteVal = document.getElementById('filterRouteValue').value;
-      if (mainRouteVal !== 'ALL' && !cachedAllRoutes.includes(mainRouteVal)) {
-        document.getElementById('filterRouteValue').value = 'ALL';
-        document.getElementById('filterRouteSearchInput').value = '';
-        document.getElementById('btnClearMainRoute').classList.add('hidden');
+      const gRouteVal = document.getElementById('globalRouteValue').value;
+      if (gRouteVal !== 'ALL' && !cachedAllRoutes.includes(gRouteVal)) {
+        document.getElementById('globalRouteValue').value = 'ALL';
+        document.getElementById('globalRouteInput').value = '';
+        document.getElementById('btnClearGlobalRoute').classList.add('hidden');
       }
 
-      const trendRouteVal = document.getElementById('trendRouteValue').value;
-      if (trendRouteVal !== 'ALL' && !cachedAllRoutes.includes(trendRouteVal)) {
+      const tRouteVal = document.getElementById('trendRouteValue').value;
+      if (tRouteVal !== 'ALL' && !cachedAllRoutes.includes(tRouteVal)) {
         document.getElementById('trendRouteValue').value = 'ALL';
-        document.getElementById('trendRouteSearchInput').value = '';
+        document.getElementById('trendRouteInput').value = '';
         document.getElementById('btnClearTrendRoute').classList.add('hidden');
       }
 
-      refreshTrendCoachOptions();
+      refreshTrendCoachCache();
     }
 
-    function refreshTrendCoachOptions() {
+    function refreshTrendCoachCache() {
       const selectedTrendRoute = document.getElementById('trendRouteValue').value || 'ALL';
-      const trendCoachValInput = document.getElementById('trendCoachValue');
-      const trendCoachSearchInput = document.getElementById('trendCoachSearchInput');
-      const prevTrendCoach = trendCoachValInput.value || 'ALL';
+      const trendCoachVal = document.getElementById('trendCoachValue');
+      const trendCoachInput = document.getElementById('trendCoachInput');
+      const prevCoach = trendCoachVal.value || 'ALL';
 
       const coachMap = new Map();
-      const scopedRecords = getRecordsInSelectedDateRange();
+      const scopedRecords = getRecordsInDateRange();
       scopedRecords.forEach(rec => {
         (rec.trips || []).forEach(t => {
           if (selectedTrendRoute !== 'ALL' && t.route !== selectedTrendRoute) return;
@@ -775,22 +1156,21 @@
         .map(c => ({ ...c, routesArr: Array.from(c.routes).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) }))
         .sort((a, b) => a.coachName.localeCompare(b.coachName, 'th'));
 
-      if (prevTrendCoach !== 'ALL' && !cachedTrendCoaches.some(c => c.coachKey === prevTrendCoach)) {
-        trendCoachValInput.value = 'ALL';
-        trendCoachSearchInput.value = '';
+      if (prevCoach !== 'ALL' && !cachedTrendCoaches.some(c => c.coachKey === prevCoach)) {
+        trendCoachVal.value = 'ALL';
+        trendCoachInput.value = '';
         document.getElementById('btnClearTrendCoach').classList.add('hidden');
       }
     }
 
-    function renderRouteDropdownList(listEl, searchText, currentSelectedVal, onSelect) {
+    function renderRouteDropdown(listEl, searchText, currentVal, onSelect) {
       const q = String(searchText || '').trim().toLowerCase().replace(/^สาย\s*/i, '');
       const matches = cachedAllRoutes.filter(rt => !q || rt.toLowerCase().includes(q) || `สาย ${rt}`.toLowerCase().includes(q));
-
       listEl.innerHTML = '';
 
       const allLi = document.createElement('li');
       allLi.className = `px-3 py-2 cursor-pointer flex items-center justify-between hover:bg-blue-50 border-b border-slate-100 ${
-        currentSelectedVal === 'ALL' ? 'bg-blue-50/80 font-bold text-blue-700' : 'text-slate-700'
+        currentVal === 'ALL' ? 'bg-blue-50/80 font-bold text-blue-700' : 'text-slate-700'
       }`;
       allLi.innerHTML = `<span>ทุกสายรถ (ทั้งหมด ${cachedAllRoutes.length} สาย)</span><span class="text-[11px] text-slate-400">ALL</span>`;
       allLi.addEventListener('mousedown', (e) => {
@@ -802,14 +1182,14 @@
       if (matches.length === 0) {
         const emptyLi = document.createElement('li');
         emptyLi.className = 'px-3 py-2.5 text-xs text-slate-400 text-center';
-        emptyLi.textContent = `ไม่พบสายรถที่ตรงกับ "${searchText}"`;
+        emptyLi.textContent = `ไม่พบสายรถ "${searchText}"`;
         listEl.appendChild(emptyLi);
         return;
       }
 
       matches.forEach(rt => {
         const li = document.createElement('li');
-        const isSel = currentSelectedVal === rt;
+        const isSel = currentVal === rt;
         li.className = `px-3 py-2 cursor-pointer flex items-center justify-between hover:bg-blue-50 ${
           isSel ? 'bg-blue-100/70 font-bold text-blue-800' : 'text-slate-800'
         }`;
@@ -822,22 +1202,21 @@
       });
     }
 
-    function renderCoachDropdownList(listEl, coachSourceList, searchText, currentSelectedKey, includeAllOption, onSelect) {
+    function renderCoachDropdown(listEl, sourceList, searchText, currentVal, includeAll, onSelect) {
       const q = String(searchText || '').trim().toLowerCase();
-      const matches = coachSourceList.filter(c => {
+      const matches = sourceList.filter(c => {
         if (!q) return true;
-        const hay = `${c.coachId} ${c.coachName} ${c.coachPhone} ${c.routesArr.join(' ')}`.toLowerCase();
-        return hay.includes(q);
+        return `${c.coachId} ${c.coachName} ${c.coachPhone} ${c.routesArr.join(' ')}`.toLowerCase().includes(q);
       });
 
       listEl.innerHTML = '';
 
-      if (includeAllOption) {
+      if (includeAll) {
         const allLi = document.createElement('li');
         allLi.className = `px-3 py-2 cursor-pointer flex items-center justify-between hover:bg-blue-50 border-b border-slate-100 ${
-          currentSelectedKey === 'ALL' ? 'bg-blue-50/80 font-bold text-blue-700' : 'text-slate-700'
+          currentVal === 'ALL' ? 'bg-blue-50/80 font-bold text-blue-700' : 'text-slate-700'
         }`;
-        allLi.innerHTML = `<span>ทุกคน (ภาพรวม ${coachSourceList.length} คน)</span><span class="text-[11px] text-slate-400">ALL</span>`;
+        allLi.innerHTML = `<span>ทุกคน (ภาพรวม ${sourceList.length} คน)</span><span class="text-[11px] text-slate-400">ALL</span>`;
         allLi.addEventListener('mousedown', (e) => {
           e.preventDefault();
           onSelect('ALL', '', null);
@@ -848,14 +1227,14 @@
       if (matches.length === 0) {
         const emptyLi = document.createElement('li');
         emptyLi.className = 'px-3 py-2.5 text-xs text-slate-400 text-center';
-        emptyLi.textContent = `ไม่พบรายชื่อพนักงานที่ตรงกับ "${searchText}"`;
+        emptyLi.textContent = `ไม่พบรายชื่อ "${searchText}"`;
         listEl.appendChild(emptyLi);
         return;
       }
 
       matches.slice(0, 60).forEach(c => {
         const li = document.createElement('li');
-        const isSel = currentSelectedKey === c.coachKey;
+        const isSel = currentVal === c.coachKey;
         const displayLabel = `${c.coachId !== '-' ? c.coachId + ' ' : ''}${c.coachName}`;
         const routeBadge = c.routesArr.length > 0 ? `สาย ${c.routesArr.join(', ')}` : '';
         li.className = `px-3 py-2 cursor-pointer hover:bg-blue-50 ${
@@ -899,9 +1278,9 @@
       }`;
       allBtn.textContent = `ทุกวันที่บันทึก (${allDailyRecords.length} วัน)`;
       allBtn.onclick = () => {
-        document.getElementById('filterDatePresetSelect').value = 'ALL';
-        document.getElementById('filterStartDateInput').value = '';
-        document.getElementById('filterEndDateInput').value = '';
+        document.getElementById('filterPeriodPreset').value = 'ALL';
+        document.getElementById('filterStartDate').value = '';
+        document.getElementById('filterEndDate').value = '';
         renderDashboard();
       };
       container.appendChild(allBtn);
@@ -925,9 +1304,9 @@
         btn.className = 'px-3 py-1.5 font-semibold cursor-pointer';
         btn.textContent = `${rec.date} (${rec.tripsCount} เที่ยว)`;
         btn.onclick = () => {
-          document.getElementById('filterDatePresetSelect').value = rec.date;
-          document.getElementById('filterStartDateInput').value = rec.date;
-          document.getElementById('filterEndDateInput').value = rec.date;
+          document.getElementById('filterPeriodPreset').value = 'CUSTOM';
+          document.getElementById('filterStartDate').value = rec.date;
+          document.getElementById('filterEndDate').value = rec.date;
           renderDashboard();
         };
 
@@ -953,8 +1332,8 @@
     }
 
     function renderDashboard() {
-      refreshFilterOptions();
-      updateDateRangeBadge();
+      refreshComboboxCaches();
+      updateRangePill();
       renderSavedDatesChips();
 
       const { sourceRecords, trips } = getFilteredTrips();
@@ -963,8 +1342,8 @@
       const perfFilter = document.getElementById('filterPerfSelect').value;
 
       const coachesFiltered = coachesAll.filter(c => {
-        if (perfFilter === 'PASS95') return c.rate >= TARGET_KPI_PCT;
-        if (perfFilter === 'NEAR') return c.rate >= 80 && c.rate < TARGET_KPI_PCT;
+        if (perfFilter === 'PASS') return c.rate >= TARGET_KPI_PCT;
+        if (perfFilter === 'WARN') return c.rate >= 80 && c.rate < TARGET_KPI_PCT;
         if (perfFilter === 'LOW') return c.rate < 80;
         return true;
       });
@@ -972,11 +1351,12 @@
       const totalTarget = coachesAll.reduce((s, c) => s + c.target, 0);
       const totalDone = coachesAll.reduce((s, c) => s + c.done, 0);
       const avgRate = totalTarget > 0 ? (totalDone / totalTarget) * 100 : 0;
-      const pass95Count = coachesAll.filter(c => c.rate >= TARGET_KPI_PCT).length;
+      const passCount = coachesAll.filter(c => c.rate >= TARGET_KPI_PCT).length;
+      const belowCount = coachesAll.length - passCount;
 
-      const storageTypeLabel = useMemoryFallback ? 'หน่วยความจำชั่วคราว' : 'IndexedDB';
+      const modeText = useMemoryFallback ? 'หน่วยความจำ' : 'IndexedDB';
       document.getElementById('storageStatusBadge').textContent =
-        `สถานะ (${storageTypeLabel}): บันทึกแล้ว ${allDailyRecords.length} วัน | สะสม ${allDailyRecords.reduce((s, r) => s + r.tripsCount, 0)} เที่ยว`;
+        `บันทึกแล้ว ${allDailyRecords.length} วัน (${modeText}) | สะสม ${allDailyRecords.reduce((s, r) => s + r.tripsCount, 0)} เที่ยว`;
 
       document.getElementById('kpiDaysCount').textContent = `${sourceRecords.length} วัน`;
       document.getElementById('kpiDaysRange').textContent =
@@ -988,15 +1368,14 @@
 
       document.getElementById('kpiCoachesCount').textContent = `${coachesAll.length} คน`;
       document.getElementById('kpiTripsTotal').textContent = `รวม ${trips.length} เที่ยวเดี่ยว`;
-
       document.getElementById('kpiRoundsRatio').textContent = `${totalDone} / ${totalTarget}`;
 
-      const avgRateEl = document.getElementById('kpiAvgRate');
-      avgRateEl.textContent = `${avgRate.toFixed(1)}%`;
-      avgRateEl.className = `text-2xl font-bold mt-1 ${
+      const avgEl = document.getElementById('kpiAvgRate');
+      avgEl.textContent = `${avgRate.toFixed(1)}%`;
+      avgEl.className = `text-2xl font-bold mt-1 ${
         avgRate >= TARGET_KPI_PCT ? 'text-emerald-600' : avgRate >= 80 ? 'text-amber-600' : 'text-rose-600'
       }`;
-      document.getElementById('kpiPassCountSub').textContent = `ผ่านเกณฑ์ ≥95%: ${pass95Count} / ${coachesAll.length} คน`;
+      document.getElementById('kpiPerfBreakdown').textContent = `ผ่าน ≥95%: ${passCount} | ต่ำกว่า 95%: ${belowCount} คน`;
 
       document.getElementById('tableCountBadge').textContent = `แสดง ${coachesFiltered.length} คน`;
       document.getElementById('routeTableBadge').textContent = `${routesSummary.length} สายรถ`;
@@ -1066,18 +1445,15 @@
             const foundCoach = coachesAll.find(item => item.coachKey === key);
 
             document.getElementById('trendRouteValue').value = 'ALL';
-            document.getElementById('trendRouteSearchInput').value = '';
+            document.getElementById('trendRouteInput').value = '';
             document.getElementById('btnClearTrendRoute').classList.add('hidden');
 
-            refreshTrendCoachOptions();
-            const coachValInput = document.getElementById('trendCoachValue');
-            const coachSearchInput = document.getElementById('trendCoachSearchInput');
+            refreshTrendCoachCache();
             if (cachedTrendCoaches.some(c => c.coachKey === key)) {
-              coachValInput.value = key;
-              const label = foundCoach
+              document.getElementById('trendCoachValue').value = key;
+              document.getElementById('trendCoachInput').value = foundCoach
                 ? `${foundCoach.coachId !== '-' ? foundCoach.coachId + ' ' : ''}${foundCoach.coachName}`
                 : key;
-              coachSearchInput.value = label;
               document.getElementById('btnClearTrendCoach').classList.remove('hidden');
             }
             renderDailyProgressChart();
@@ -1124,35 +1500,12 @@
     }
 
     // =========================================================================
-    // HOURLY STATUS CLASSIFICATION HELPER (GREEN = SUCCESS, RED = MISSED)
-    // =========================================================================
-    function classifyHourlyStatus(rawVal) {
-      const s = String(rawVal || '').trim();
-      if (!s || s === '-' || s === '—' || s.includes('ไม่ต้องส่ง')) {
-        return 'NOT_REQUIRED';
-      }
-      const lower = s.toLowerCase();
-      if (
-        s.includes('ขาดส่ง') ||
-        s.includes('ไม่ครบ') ||
-        s.includes('ไม่ส่ง') ||
-        s.includes('ยังไม่ได้ส่ง') ||
-        s.includes('0/1') ||
-        lower.includes('missed')
-      ) {
-        return 'MISSED';
-      }
-      return 'SUCCESS';
-    }
-
-    // =========================================================================
-    // DAILY PROGRESS COMPARISON CHART (Chart.js + 95% Target Line + Value Labels)
+    // DAILY PROGRESS COMPARISON CHART (Chart.js + 95% Target Line)
     // =========================================================================
     function computeDailyTrendSeries() {
       const selectedRoute = document.getElementById('trendRouteValue').value || 'ALL';
       const selectedCoach = document.getElementById('trendCoachValue').value || 'ALL';
-
-      const sortedRecords = getRecordsInSelectedDateRange();
+      const sortedRecords = getRecordsInDateRange();
       const points = [];
 
       sortedRecords.forEach(rec => {
@@ -1188,7 +1541,7 @@
         const { ctx, chartArea, scales } = chart;
         if (!chartArea || !scales.y) return;
 
-        // 1. Draw 95% Target Dashed Horizontal Line
+        // Dashed Red Target Line at 95%
         const y95 = scales.y.getPixelForValue(TARGET_KPI_PCT);
         if (y95 >= chartArea.top && y95 <= chartArea.bottom) {
           ctx.save();
@@ -1207,7 +1560,7 @@
           ctx.restore();
         }
 
-        // 2. Draw % Data Labels above points/bars
+        // Data Labels above Points/Bars
         const meta = chart.getDatasetMeta(0);
         if (!meta || !meta.data) return;
         ctx.save();
@@ -1228,12 +1581,12 @@
       const { selectedRoute, selectedCoach, points } = computeDailyTrendSeries();
 
       const routeText = selectedRoute === 'ALL' ? 'ทุกสายรถ (ภาพรวม)' : `สาย ${selectedRoute}`;
-      const matchedCoachObj = cachedTrendCoaches.find(c => c.coachKey === selectedCoach);
+      const matchedCoach = cachedTrendCoaches.find(c => c.coachKey === selectedCoach);
       const coachText = selectedCoach === 'ALL'
         ? 'ทุกคน'
-        : (matchedCoachObj ? `${matchedCoachObj.coachId !== '-' ? matchedCoachObj.coachId + ' ' : ''}${matchedCoachObj.coachName}` : selectedCoach);
+        : (matchedCoach ? `${matchedCoach.coachId !== '-' ? matchedCoach.coachId + ' ' : ''}${matchedCoach.coachName}` : selectedCoach);
 
-      document.getElementById('trendScopeSummary').textContent = `ขอบเขตที่แสดง: ${routeText} • โค้ช: ${coachText}`;
+      document.getElementById('trendScopeSummary').textContent = `ขอบเขตกราฟ: ${routeText} • พนักงาน: ${coachText}`;
 
       const validPoints = points.filter(p => p.rate !== null);
       const latestEl = document.getElementById('trendLatestVal');
@@ -1264,20 +1617,15 @@
           deltaEl.className = 'text-base sm:text-lg font-bold text-slate-600';
         }
 
-        const ratesArr = validPoints.map(p => p.rate);
-        const maxR = Math.max(...ratesArr);
-        const minR = Math.min(...ratesArr);
-        minMaxEl.textContent = `${maxR.toFixed(1)}% / ${minR.toFixed(1)}%`;
+        const rates = validPoints.map(p => p.rate);
+        minMaxEl.textContent = `${Math.max(...rates).toFixed(1)}% / ${Math.min(...rates).toFixed(1)}%`;
 
         const passDays = validPoints.filter(p => p.rate >= TARGET_KPI_PCT).length;
         passDaysEl.textContent = `${passDays} / ${validPoints.length} วัน`;
       }
 
-      const canvas = document.getElementById('dailyProgressChartCanvas');
-      const ctx = canvas.getContext('2d');
-      if (dailyProgressChartInstance) {
-        dailyProgressChartInstance.destroy();
-      }
+      const ctx = document.getElementById('dailyProgressChartCanvas').getContext('2d');
+      if (dailyProgressChartInstance) dailyProgressChartInstance.destroy();
 
       const labels = points.map(p => `${p.shortLabel} (${p.date.slice(5)})`);
       const values = points.map(p => (p.rate !== null ? Number(p.rate.toFixed(1)) : null));
@@ -1310,9 +1658,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: {
-            padding: { top: 24, right: 16, left: 4, bottom: 4 }
-          },
+          layout: { padding: { top: 24, right: 16, left: 4, bottom: 4 } },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -1332,15 +1678,10 @@
             y: {
               beginAtZero: true,
               max: 105,
-              ticks: {
-                stepSize: 20,
-                callback: v => (v <= 100 ? v + '%' : '')
-              },
+              ticks: { stepSize: 20, callback: v => (v <= 100 ? v + '%' : '') },
               grid: { color: '#e2e8f0' }
             },
-            x: {
-              grid: { display: false }
-            }
+            x: { grid: { display: false } }
           }
         },
         plugins: [dailyChartCustomPlugin]
@@ -1350,20 +1691,17 @@
     function renderSecondaryCharts(trips, routesSummary) {
       const hourDone = {};
       const hourTarget = {};
-      ALL_HOURS.forEach(h => {
-        hourDone[h] = 0;
-        hourTarget[h] = 0;
-      });
+      ALL_HOURS.forEach(h => { hourDone[h] = 0; hourTarget[h] = 0; });
 
       trips.forEach(t => {
         const hs = t.hourStatus || {};
         Object.keys(hs).forEach(h => {
           if (!ALL_HOURS.includes(h)) return;
-          const statusType = classifyHourlyStatus(hs[h]);
-          if (statusType === 'SUCCESS') {
+          const status = classifyHourlyStatus(hs[h]);
+          if (status === 'SUCCESS') {
             hourDone[h] += 1;
             hourTarget[h] += 1;
-          } else if (statusType === 'MISSED') {
+          } else if (status === 'MISSED') {
             hourTarget[h] += 1;
           }
         });
@@ -1380,18 +1718,8 @@
         data: {
           labels: activeHours,
           datasets: [
-            {
-              label: 'ส่งสำเร็จ (รอบ)',
-              data: activeHours.map(h => hourDone[h]),
-              backgroundColor: '#10b981',
-              borderRadius: 6
-            },
-            {
-              label: 'รอบเป้าหมายทั้งหมด',
-              data: activeHours.map(h => hourTarget[h]),
-              backgroundColor: '#cbd5e1',
-              borderRadius: 6
-            }
+            { label: 'ส่งสำเร็จ (รอบ)', data: activeHours.map(h => hourDone[h]), backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'รอบเป้าหมายทั้งหมด', data: activeHours.map(h => hourTarget[h]), backgroundColor: '#cbd5e1', borderRadius: 6 }
           ]
         },
         options: {
@@ -1419,19 +1747,13 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
-          scales: {
-            y: {
-              beginAtZero: true,
-              max: 100,
-              ticks: { callback: v => v + '%' }
-            }
-          }
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } }
         }
       });
     }
 
     // =========================================================================
-    // COACH DRILL-DOWN MODAL
+    // INDIVIDUAL COACH HISTORY MODAL (GREEN = COMPLETED, RED = MISSED)
     // =========================================================================
     function openCoachModal(coach) {
       document.getElementById('modalCoachTitle').textContent = `${coach.coachName} (รหัส: ${coach.coachId})`;
@@ -1448,8 +1770,8 @@
             .map(([h, v]) => {
               const isSuccess = classifyHourlyStatus(v) === 'SUCCESS';
               const cls = isSuccess
-                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                : 'bg-rose-100 text-rose-800 border border-rose-200';
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                : 'bg-rose-100 text-rose-800 border border-rose-300';
               return `<span class="inline-block px-2 py-0.5 rounded text-xs font-semibold ${cls} mr-1 mb-1">${h}: ${v}</span>`;
             })
             .join('');
@@ -1490,7 +1812,7 @@
     }
 
     // =========================================================================
-    // FILE IMPORT & EXCEL 3-SHEET EXPORT
+    // FILE IMPORT & 3-SHEET EXCEL EXPORT
     // =========================================================================
     function handleFileSelected(file) {
       if (!file) return;
@@ -1507,12 +1829,13 @@
           document.getElementById('pendingDateInput').value = defaultDate;
 
           const uniqueCoaches = new Set(record.trips.map(t => t.coachKey)).size;
-          const uniqueRoutesArr = Array.from(new Set(record.trips.map(t => t.route).filter(r => r && r !== 'รวมทุกสาย')));
+          const uniqueRoutes = Array.from(new Set(record.trips.map(t => t.route).filter(r => r && r !== 'รวมทุกสาย')));
           document.getElementById('pendingSummaryText').textContent =
-            `อ่านข้อมูลได้ ${record.trips.length} เที่ยว | โค้ช ${uniqueCoaches} คน | พบ ${uniqueRoutesArr.length} สายรถ (${uniqueRoutesArr.join(', ') || '-'})`;
+            `อ่านข้อมูลได้ ${record.trips.length} เที่ยว | โค้ช ${uniqueCoaches} คน | พบ ${uniqueRoutes.length} สายรถ (${uniqueRoutes.join(', ') || '-'})`;
           document.getElementById('pendingImportBox').classList.remove('hidden');
+          document.getElementById('dupDateInlineBox').classList.add('hidden');
         } catch (err) {
-          showToast('ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบรูปแบบไฟล์', 'error');
+          showToast('ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบว่าเป็นไฟล์ .xlsx, .xls หรือ .csv ที่ถูกต้อง', 'error');
         }
       };
       reader.readAsArrayBuffer(file);
@@ -1525,11 +1848,9 @@
 
       const exists = allDailyRecords.some(r => r.date === record.date);
       if (exists && !forceOverwrite) {
-        document.getElementById('dupDateMessage').textContent =
+        document.getElementById('dupDateInlineMessage').textContent =
           `วันที่ ${record.date} มีข้อมูลอยู่ในฐานข้อมูลสะสมแล้ว คุณต้องการเขียนทับข้อมูลของวันที่นี้หรือข้าม?`;
-        const dupModal = document.getElementById('dupDateModal');
-        dupModal.classList.remove('hidden');
-        dupModal.classList.add('flex');
+        document.getElementById('dupDateInlineBox').classList.remove('hidden');
         return;
       }
 
@@ -1537,10 +1858,11 @@
       allDailyRecords = await getAllRecordsFromDB();
       pendingImportPayload = null;
       document.getElementById('pendingImportBox').classList.add('hidden');
+      document.getElementById('dupDateInlineBox').classList.add('hidden');
       document.getElementById('excelFileInput').value = '';
-      document.getElementById('filterDatePresetSelect').value = 'ALL';
-      document.getElementById('filterStartDateInput').value = '';
-      document.getElementById('filterEndDateInput').value = '';
+      document.getElementById('filterPeriodPreset').value = 'ALL';
+      document.getElementById('filterStartDate').value = '';
+      document.getElementById('filterEndDate').value = '';
       renderDashboard();
       showToast(`บันทึกข้อมูลวันที่ ${record.date} เข้าฐานข้อมูลสะสมเรียบร้อยแล้ว`, 'success');
     }
@@ -1600,33 +1922,35 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(coachRows), 'สถิติสะสมรายโค้ช');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(routeRows), 'สถิติสะสมรายสายรถ');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dailyRows), 'สถิติรายวัน');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dailyRows), 'แนวโน้มรายวัน');
 
       const { startDate, endDate } = getNormalizedDateRange();
       let label = 'สะสมทั้งหมด';
-      if (startDate && endDate && startDate === endDate) {
-        label = startDate;
-      } else if (startDate && endDate) {
-        label = `${startDate}_ถึง_${endDate}`;
-      } else if (startDate) {
-        label = `ตั้งแต่_${startDate}`;
-      } else if (endDate) {
-        label = `ถึง_${endDate}`;
-      }
+      if (startDate && endDate && startDate === endDate) label = startDate;
+      else if (startDate && endDate) label = `${startDate}_ถึง_${endDate}`;
+      else if (startDate) label = `ตั้งแต่_${startDate}`;
+      else if (endDate) label = `ถึง_${endDate}`;
+
       XLSX.writeFile(wb, `สถิติ_KPI_โค้ช_${label}.xlsx`);
       showToast(`ส่งออกไฟล์ สถิติ_KPI_โค้ช_${label}.xlsx (3 ชีต) เรียบร้อยแล้ว`, 'success');
     }
 
     // =========================================================================
-    // INITIALIZATION & EVENT LISTENERS
+    // INITIALIZATION & EVENT LISTENERS (WRAPPED SAFELY IN DOMContentLoaded)
     // =========================================================================
     document.addEventListener('DOMContentLoaded', async () => {
-      db = await openDB();
-      allDailyRecords = await getAllRecordsFromDB();
-      renderDashboard();
+      try {
+        db = await openDB();
+        allDailyRecords = await getAllRecordsFromDB();
+        renderDashboard();
+      } catch (initErr) {
+        useMemoryFallback = true;
+        allDailyRecords = [];
+        renderDashboard();
+      }
 
       document.getElementById('btnCloseToast').addEventListener('click', () => {
-        document.getElementById('toastBanner').classList.add('hidden');
+        document.getElementById('statusToast').classList.add('hidden');
       });
 
       const fileInput = document.getElementById('excelFileInput');
@@ -1655,38 +1979,37 @@
       document.getElementById('btnCancelImport').addEventListener('click', () => {
         pendingImportPayload = null;
         document.getElementById('pendingImportBox').classList.add('hidden');
+        document.getElementById('dupDateInlineBox').classList.add('hidden');
         fileInput.value = '';
       });
 
+      document.getElementById('btnDupOverwrite').addEventListener('click', () => commitPendingImport(true));
       document.getElementById('btnDupSkip').addEventListener('click', () => {
-        document.getElementById('dupDateModal').classList.add('hidden');
-        document.getElementById('dupDateModal').classList.remove('flex');
         pendingImportPayload = null;
         document.getElementById('pendingImportBox').classList.add('hidden');
+        document.getElementById('dupDateInlineBox').classList.add('hidden');
+        fileInput.value = '';
+        showToast('ข้ามการนำเข้าและคงข้อมูลเดิมไว้เรียบร้อยแล้ว', 'info');
       });
 
-      document.getElementById('btnDupOverwrite').addEventListener('click', async () => {
-        document.getElementById('dupDateModal').classList.add('hidden');
-        document.getElementById('dupDateModal').classList.remove('flex');
-        await commitPendingImport(true);
-      });
-
+      // Load 5-day Sample Data
       document.getElementById('btnLoadSample').addEventListener('click', async () => {
         const samples = buildFiveDaySampleRecords();
         for (const rec of samples) {
           await putRecordToDB(rec);
         }
         allDailyRecords = await getAllRecordsFromDB();
-        document.getElementById('filterDatePresetSelect').value = 'ALL';
-        document.getElementById('filterStartDateInput').value = '';
-        document.getElementById('filterEndDateInput').value = '';
+        document.getElementById('filterPeriodPreset').value = 'ALL';
+        document.getElementById('filterStartDate').value = '';
+        document.getElementById('filterEndDate').value = '';
         renderDashboard();
         showToast('โหลดข้อมูลตัวอย่าง 5 วัน (24-28 พ.ย. 2026) เรียบร้อยแล้ว', 'success');
       });
 
+      // Backup & Restore JSON
       document.getElementById('btnBackupJson').addEventListener('click', () => {
         if (allDailyRecords.length === 0) {
-          showToast('ยังไม่มีข้อมูลในระบบสำหรับสำรองไฟล์', 'error');
+          showToast('ยังไม่มีข้อมูลสำหรับสำรองไฟล์', 'error');
           return;
         }
         const blob = new Blob(
@@ -1699,7 +2022,7 @@
         a.download = `ฐานข้อมูล_KPI_โค้ช_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast(`สำรองข้อมูล ${allDailyRecords.length} วันเป็นไฟล์ .json เรียบร้อยแล้ว`, 'success');
+        showToast(`สำรองฐานข้อมูล ${allDailyRecords.length} วันเป็นไฟล์ .json เรียบร้อยแล้ว`, 'success');
       });
 
       document.getElementById('restoreJsonInput').addEventListener('change', (e) => {
@@ -1715,7 +2038,7 @@
             }
             allDailyRecords = await getAllRecordsFromDB();
             renderDashboard();
-            showToast(`กู้คืนข้อมูลสำเร็จ ${recs.length} วัน`, 'success');
+            showToast(`กู้คืนฐานข้อมูลสำเร็จ ${recs.length} วัน`, 'success');
           } catch (err) {
             showToast('ไฟล์ .json ไม่ถูกต้อง กรุณาตรวจสอบไฟล์อีกครั้ง', 'error');
           }
@@ -1724,273 +2047,233 @@
         e.target.value = '';
       });
 
-      // Clear All Confirmation Modal
+      // Clear All Data (Inline confirmation)
       document.getElementById('btnClearAllData').addEventListener('click', () => {
         if (allDailyRecords.length === 0) {
           showToast('ไม่มีข้อมูลในระบบให้ล้าง', 'info');
           return;
         }
-        const modal = document.getElementById('clearAllModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        document.getElementById('clearAllInlineBox').classList.remove('hidden');
       });
       document.getElementById('btnCancelClearAll').addEventListener('click', () => {
-        const modal = document.getElementById('clearAllModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        document.getElementById('clearAllInlineBox').classList.add('hidden');
       });
       document.getElementById('btnConfirmClearAll').addEventListener('click', async () => {
-        const modal = document.getElementById('clearAllModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        document.getElementById('clearAllInlineBox').classList.add('hidden');
         await clearAllRecordsInDB();
         allDailyRecords = [];
-        document.getElementById('filterDatePresetSelect').value = 'ALL';
-        document.getElementById('filterStartDateInput').value = '';
-        document.getElementById('filterEndDateInput').value = '';
+        document.getElementById('filterPeriodPreset').value = 'ALL';
+        document.getElementById('filterStartDate').value = '';
+        document.getElementById('filterEndDate').value = '';
         renderDashboard();
         showToast('ล้างข้อมูลสถิติสะสมทั้งหมดเรียบร้อยแล้ว', 'info');
       });
 
-      document.getElementById('filterDatePresetSelect').addEventListener('change', (e) => {
-        applyDatePreset(e.target.value);
+      // Flexible Date Range & Global Filters
+      document.getElementById('filterPeriodPreset').addEventListener('change', (e) => {
+        applyPeriodPreset(e.target.value);
         renderDashboard();
       });
 
-      ['filterStartDateInput', 'filterEndDateInput'].forEach(id => {
+      ['filterStartDate', 'filterEndDate'].forEach(id => {
         document.getElementById(id).addEventListener('change', () => {
-          const s = document.getElementById('filterStartDateInput').value;
-          const e = document.getElementById('filterEndDateInput').value;
-          if (!s && !e) {
-            document.getElementById('filterDatePresetSelect').value = 'ALL';
-          } else if (s && e && s === e && allDailyRecords.some(r => r.date === s)) {
-            document.getElementById('filterDatePresetSelect').value = s;
-          } else {
-            document.getElementById('filterDatePresetSelect').value = 'CUSTOM';
-          }
+          const s = document.getElementById('filterStartDate').value;
+          const e = document.getElementById('filterEndDate').value;
+          document.getElementById('filterPeriodPreset').value = (!s && !e) ? 'ALL' : 'CUSTOM';
           renderDashboard();
         });
       });
 
-      document.getElementById('btnResetDateRange').addEventListener('click', () => {
-        document.getElementById('filterDatePresetSelect').value = 'ALL';
-        document.getElementById('filterStartDateInput').value = '';
-        document.getElementById('filterEndDateInput').value = '';
+      const resetDatesFn = () => {
+        document.getElementById('filterPeriodPreset').value = 'ALL';
+        document.getElementById('filterStartDate').value = '';
+        document.getElementById('filterEndDate').value = '';
+        renderDashboard();
+      };
+      document.getElementById('btnResetDatesTop').addEventListener('click', resetDatesFn);
+
+      document.getElementById('btnResetAllFilters').addEventListener('click', () => {
+        document.getElementById('filterPeriodPreset').value = 'ALL';
+        document.getElementById('filterStartDate').value = '';
+        document.getElementById('filterEndDate').value = '';
+        document.getElementById('globalRouteValue').value = 'ALL';
+        document.getElementById('globalRouteInput').value = '';
+        document.getElementById('btnClearGlobalRoute').classList.add('hidden');
+        document.getElementById('filterPerfSelect').value = 'ALL';
+        document.getElementById('globalCoachInput').value = '';
+        document.getElementById('btnClearGlobalCoach').classList.add('hidden');
         renderDashboard();
       });
 
       document.getElementById('filterPerfSelect').addEventListener('change', renderDashboard);
       document.getElementById('btnExportSummaryXlsx').addEventListener('click', exportCumulativeSummaryXlsx);
 
-      // -----------------------------------------------------------------------
-      // Searchable Comboboxes Setup
-      // -----------------------------------------------------------------------
-      // 1) Main Filter Bar: Route Combobox
-      const mainRouteInput = document.getElementById('filterRouteSearchInput');
-      const mainRouteVal = document.getElementById('filterRouteValue');
-      const mainRouteList = document.getElementById('mainRouteDropdownList');
-      const btnClearMainRoute = document.getElementById('btnClearMainRoute');
-      const btnToggleMainRouteList = document.getElementById('btnToggleMainRouteList');
+      // Searchable Combobox 1: Global Route
+      const gRouteInput = document.getElementById('globalRouteInput');
+      const gRouteVal = document.getElementById('globalRouteValue');
+      const gRouteList = document.getElementById('globalRouteDropdown');
+      const btnClearGRoute = document.getElementById('btnClearGlobalRoute');
+      const btnToggleGRoute = document.getElementById('btnToggleGlobalRoute');
 
-      const selectMainRoute = (val, displayText) => {
-        mainRouteVal.value = val;
-        mainRouteInput.value = displayText;
-        btnClearMainRoute.classList.toggle('hidden', val === 'ALL');
-        mainRouteList.classList.add('hidden');
+      const selectGlobalRoute = (val, label) => {
+        gRouteVal.value = val;
+        gRouteInput.value = label;
+        btnClearGRoute.classList.toggle('hidden', val === 'ALL');
+        gRouteList.classList.add('hidden');
         renderDashboard();
       };
 
-      const openMainRouteDropdown = (queryOverride = null) => {
-        const q = queryOverride !== null ? queryOverride : (mainRouteVal.value !== 'ALL' ? '' : mainRouteInput.value);
-        renderRouteDropdownList(mainRouteList, q, mainRouteVal.value, selectMainRoute);
-        mainRouteList.classList.remove('hidden');
-      };
-
-      mainRouteInput.addEventListener('focus', () => openMainRouteDropdown(''));
-      mainRouteInput.addEventListener('input', () => {
-        const raw = mainRouteInput.value.trim();
+      gRouteInput.addEventListener('focus', () => {
+        renderRouteDropdown(gRouteList, '', gRouteVal.value, selectGlobalRoute);
+        gRouteList.classList.remove('hidden');
+      });
+      gRouteInput.addEventListener('input', () => {
+        const raw = gRouteInput.value.trim();
         if (!raw) {
-          mainRouteVal.value = 'ALL';
-          btnClearMainRoute.classList.add('hidden');
+          gRouteVal.value = 'ALL';
+          btnClearGRoute.classList.add('hidden');
           renderDashboard();
         } else {
-          btnClearMainRoute.classList.remove('hidden');
-          const cleanCode = raw.replace(/^สาย\s*/i, '');
-          if (cachedAllRoutes.includes(cleanCode)) {
-            mainRouteVal.value = cleanCode;
+          btnClearGRoute.classList.remove('hidden');
+          const clean = raw.replace(/^สาย\s*/i, '');
+          if (cachedAllRoutes.includes(clean)) {
+            gRouteVal.value = clean;
             renderDashboard();
           }
         }
-        openMainRouteDropdown(raw);
+        renderRouteDropdown(gRouteList, raw, gRouteVal.value, selectGlobalRoute);
+        gRouteList.classList.remove('hidden');
       });
-      mainRouteInput.addEventListener('blur', () => {
-        setTimeout(() => mainRouteList.classList.add('hidden'), 160);
-      });
-      btnToggleMainRouteList.addEventListener('click', () => {
-        if (mainRouteList.classList.contains('hidden')) {
-          mainRouteInput.focus();
-          openMainRouteDropdown('');
+      gRouteInput.addEventListener('blur', () => setTimeout(() => gRouteList.classList.add('hidden'), 160));
+      btnToggleGRoute.addEventListener('click', () => {
+        if (gRouteList.classList.contains('hidden')) {
+          gRouteInput.focus();
         } else {
-          mainRouteList.classList.add('hidden');
+          gRouteList.classList.add('hidden');
         }
       });
-      btnClearMainRoute.addEventListener('click', () => selectMainRoute('ALL', ''));
+      btnClearGRoute.addEventListener('click', () => selectGlobalRoute('ALL', ''));
 
-      // 2) Main Filter Bar: Coach Combobox
-      const mainCoachInput = document.getElementById('searchCoachInput');
-      const mainCoachList = document.getElementById('mainCoachDropdownList');
-      const btnClearMainCoach = document.getElementById('btnClearMainCoach');
-      const btnToggleMainCoachList = document.getElementById('btnToggleMainCoachList');
+      // Searchable Combobox 2: Global Coach
+      const gCoachInput = document.getElementById('globalCoachInput');
+      const gCoachList = document.getElementById('globalCoachDropdown');
+      const btnClearGCoach = document.getElementById('btnClearGlobalCoach');
 
-      const openMainCoachDropdown = () => {
-        renderCoachDropdownList(
-          mainCoachList,
-          cachedAllCoaches,
-          mainCoachInput.value,
-          'ALL',
-          false,
-          (_key, label, coachObj) => {
-            mainCoachInput.value = coachObj ? coachObj.coachName : label;
-            btnClearMainCoach.classList.remove('hidden');
-            mainCoachList.classList.add('hidden');
-            renderDashboard();
-          }
-        );
-        mainCoachList.classList.remove('hidden');
+      const openGlobalCoachDropdown = () => {
+        renderCoachDropdown(gCoachList, cachedAllCoaches, gCoachInput.value, 'ALL', false, (_k, label, coachObj) => {
+          gCoachInput.value = coachObj ? coachObj.coachName : label;
+          btnClearGCoach.classList.remove('hidden');
+          gCoachList.classList.add('hidden');
+          renderDashboard();
+        });
+        gCoachList.classList.remove('hidden');
       };
-
-      mainCoachInput.addEventListener('focus', openMainCoachDropdown);
-      mainCoachInput.addEventListener('input', () => {
-        btnClearMainCoach.classList.toggle('hidden', mainCoachInput.value.trim() === '');
-        openMainCoachDropdown();
+      gCoachInput.addEventListener('focus', openGlobalCoachDropdown);
+      gCoachInput.addEventListener('input', () => {
+        btnClearGCoach.classList.toggle('hidden', gCoachInput.value.trim() === '');
+        openGlobalCoachDropdown();
         renderDashboard();
       });
-      mainCoachInput.addEventListener('blur', () => {
-        setTimeout(() => mainCoachList.classList.add('hidden'), 160);
-      });
-      btnToggleMainCoachList.addEventListener('click', () => {
-        if (mainCoachList.classList.contains('hidden')) {
-          mainCoachInput.focus();
-          openMainCoachDropdown();
-        } else {
-          mainCoachList.classList.add('hidden');
-        }
-      });
-      btnClearMainCoach.addEventListener('click', () => {
-        mainCoachInput.value = '';
-        btnClearMainCoach.classList.add('hidden');
-        mainCoachList.classList.add('hidden');
+      gCoachInput.addEventListener('blur', () => setTimeout(() => gCoachList.classList.add('hidden'), 160));
+      btnClearGCoach.addEventListener('click', () => {
+        gCoachInput.value = '';
+        btnClearGCoach.classList.add('hidden');
+        gCoachList.classList.add('hidden');
         renderDashboard();
       });
 
-      // 3) Daily Progress Chart: Route Combobox
-      const trendRouteInput = document.getElementById('trendRouteSearchInput');
-      const trendRouteVal = document.getElementById('trendRouteValue');
-      const trendRouteList = document.getElementById('trendRouteDropdownList');
-      const btnClearTrendRoute = document.getElementById('btnClearTrendRoute');
-      const btnToggleTrendRouteList = document.getElementById('btnToggleTrendRouteList');
+      // Searchable Combobox 3: Trend Chart Route
+      const tRouteInput = document.getElementById('trendRouteInput');
+      const tRouteVal = document.getElementById('trendRouteValue');
+      const tRouteList = document.getElementById('trendRouteDropdown');
+      const btnClearTRoute = document.getElementById('btnClearTrendRoute');
+      const btnToggleTRoute = document.getElementById('btnToggleTrendRoute');
 
-      const selectTrendRoute = (val, displayText) => {
-        trendRouteVal.value = val;
-        trendRouteInput.value = displayText;
-        btnClearTrendRoute.classList.toggle('hidden', val === 'ALL');
-        trendRouteList.classList.add('hidden');
-        refreshTrendCoachOptions();
+      const selectTrendRoute = (val, label) => {
+        tRouteVal.value = val;
+        tRouteInput.value = label;
+        btnClearTRoute.classList.toggle('hidden', val === 'ALL');
+        tRouteList.classList.add('hidden');
+        refreshTrendCoachCache();
         renderDailyProgressChart();
       };
 
-      const openTrendRouteDropdown = (queryOverride = null) => {
-        const q = queryOverride !== null ? queryOverride : (trendRouteVal.value !== 'ALL' ? '' : trendRouteInput.value);
-        renderRouteDropdownList(trendRouteList, q, trendRouteVal.value, selectTrendRoute);
-        trendRouteList.classList.remove('hidden');
-      };
-
-      trendRouteInput.addEventListener('focus', () => openTrendRouteDropdown(''));
-      trendRouteInput.addEventListener('input', () => {
-        const raw = trendRouteInput.value.trim();
+      tRouteInput.addEventListener('focus', () => {
+        renderRouteDropdown(tRouteList, '', tRouteVal.value, selectTrendRoute);
+        tRouteList.classList.remove('hidden');
+      });
+      tRouteInput.addEventListener('input', () => {
+        const raw = tRouteInput.value.trim();
         if (!raw) {
-          trendRouteVal.value = 'ALL';
-          btnClearTrendRoute.classList.add('hidden');
-          refreshTrendCoachOptions();
+          tRouteVal.value = 'ALL';
+          btnClearTRoute.classList.add('hidden');
+          refreshTrendCoachCache();
           renderDailyProgressChart();
         } else {
-          btnClearTrendRoute.classList.remove('hidden');
-          const cleanCode = raw.replace(/^สาย\s*/i, '');
-          if (cachedAllRoutes.includes(cleanCode)) {
-            trendRouteVal.value = cleanCode;
-            refreshTrendCoachOptions();
+          btnClearTRoute.classList.remove('hidden');
+          const clean = raw.replace(/^สาย\s*/i, '');
+          if (cachedAllRoutes.includes(clean)) {
+            tRouteVal.value = clean;
+            refreshTrendCoachCache();
             renderDailyProgressChart();
           }
         }
-        openTrendRouteDropdown(raw);
+        renderRouteDropdown(tRouteList, raw, tRouteVal.value, selectTrendRoute);
+        tRouteList.classList.remove('hidden');
       });
-      trendRouteInput.addEventListener('blur', () => {
-        setTimeout(() => trendRouteList.classList.add('hidden'), 160);
+      tRouteInput.addEventListener('blur', () => setTimeout(() => tRouteList.classList.add('hidden'), 160));
+      btnToggleTRoute.addEventListener('click', () => {
+        if (tRouteList.classList.contains('hidden')) tRouteInput.focus();
+        else tRouteList.classList.add('hidden');
       });
-      btnToggleTrendRouteList.addEventListener('click', () => {
-        if (trendRouteList.classList.contains('hidden')) {
-          trendRouteInput.focus();
-          openTrendRouteDropdown('');
-        } else {
-          trendRouteList.classList.add('hidden');
-        }
-      });
-      btnClearTrendRoute.addEventListener('click', () => selectTrendRoute('ALL', ''));
+      btnClearTRoute.addEventListener('click', () => selectTrendRoute('ALL', ''));
 
-      // 4) Daily Progress Chart: Coach Combobox
-      const trendCoachInput = document.getElementById('trendCoachSearchInput');
-      const trendCoachVal = document.getElementById('trendCoachValue');
-      const trendCoachList = document.getElementById('trendCoachDropdownList');
-      const btnClearTrendCoach = document.getElementById('btnClearTrendCoach');
-      const btnToggleTrendCoachList = document.getElementById('btnToggleTrendCoachList');
+      // Searchable Combobox 4: Trend Chart Coach
+      const tCoachInput = document.getElementById('trendCoachInput');
+      const tCoachVal = document.getElementById('trendCoachValue');
+      const tCoachList = document.getElementById('trendCoachDropdown');
+      const btnClearTCoach = document.getElementById('btnClearTrendCoach');
+      const btnToggleTCoach = document.getElementById('btnToggleTrendCoach');
 
-      const selectTrendCoach = (key, displayText) => {
-        trendCoachVal.value = key;
-        trendCoachInput.value = displayText;
-        btnClearTrendCoach.classList.toggle('hidden', key === 'ALL');
-        trendCoachList.classList.add('hidden');
+      const selectTrendCoach = (key, label) => {
+        tCoachVal.value = key;
+        tCoachInput.value = label;
+        btnClearTCoach.classList.toggle('hidden', key === 'ALL');
+        tCoachList.classList.add('hidden');
         renderDailyProgressChart();
       };
 
-      const openTrendCoachDropdown = (queryOverride = null) => {
-        const q = queryOverride !== null ? queryOverride : (trendCoachVal.value !== 'ALL' ? '' : trendCoachInput.value);
-        renderCoachDropdownList(trendCoachList, cachedTrendCoaches, q, trendCoachVal.value, true, selectTrendCoach);
-        trendCoachList.classList.remove('hidden');
-      };
-
-      trendCoachInput.addEventListener('focus', () => openTrendCoachDropdown(''));
-      trendCoachInput.addEventListener('input', () => {
-        const raw = trendCoachInput.value.trim();
+      tCoachInput.addEventListener('focus', () => {
+        renderCoachDropdown(tCoachList, cachedTrendCoaches, '', tCoachVal.value, true, selectTrendCoach);
+        tCoachList.classList.remove('hidden');
+      });
+      tCoachInput.addEventListener('input', () => {
+        const raw = tCoachInput.value.trim();
         if (!raw) {
-          trendCoachVal.value = 'ALL';
-          btnClearTrendCoach.classList.add('hidden');
+          tCoachVal.value = 'ALL';
+          btnClearTCoach.classList.add('hidden');
           renderDailyProgressChart();
         } else {
-          btnClearTrendCoach.classList.remove('hidden');
+          btnClearTCoach.classList.remove('hidden');
           const exact = cachedTrendCoaches.find(c =>
-            c.coachName.toLowerCase() === raw.toLowerCase() ||
-            c.coachId.toLowerCase() === raw.toLowerCase()
+            c.coachName.toLowerCase() === raw.toLowerCase() || c.coachId.toLowerCase() === raw.toLowerCase()
           );
           if (exact) {
-            trendCoachVal.value = exact.coachKey;
+            tCoachVal.value = exact.coachKey;
             renderDailyProgressChart();
           }
         }
-        openTrendCoachDropdown(raw);
+        renderCoachDropdown(tCoachList, cachedTrendCoaches, raw, tCoachVal.value, true, selectTrendCoach);
+        tCoachList.classList.remove('hidden');
       });
-      trendCoachInput.addEventListener('blur', () => {
-        setTimeout(() => trendCoachList.classList.add('hidden'), 160);
+      tCoachInput.addEventListener('blur', () => setTimeout(() => tCoachList.classList.add('hidden'), 160));
+      btnToggleTCoach.addEventListener('click', () => {
+        if (tCoachList.classList.contains('hidden')) tCoachInput.focus();
+        else tCoachList.classList.add('hidden');
       });
-      btnToggleTrendCoachList.addEventListener('click', () => {
-        if (trendCoachList.classList.contains('hidden')) {
-          trendCoachInput.focus();
-          openTrendCoachDropdown('');
-        } else {
-          trendCoachList.classList.add('hidden');
-        }
-      });
-      btnClearTrendCoach.addEventListener('click', () => selectTrendCoach('ALL', ''));
+      btnClearTCoach.addEventListener('click', () => selectTrendCoach('ALL', ''));
 
+      // Chart Type Switchers & Trend Reset
       document.getElementById('btnChartTypeLine').addEventListener('click', () => {
         dailyChartType = 'line';
         document.getElementById('btnChartTypeLine').className = 'py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-xs cursor-pointer transition';
@@ -2006,14 +2289,8 @@
       });
 
       document.getElementById('btnResetTrendFilters').addEventListener('click', () => {
-        trendRouteVal.value = 'ALL';
-        trendRouteInput.value = '';
-        btnClearTrendRoute.classList.add('hidden');
-        refreshTrendCoachOptions();
-        trendCoachVal.value = 'ALL';
-        trendCoachInput.value = '';
-        btnClearTrendCoach.classList.add('hidden');
-        renderDailyProgressChart();
+        selectTrendRoute('ALL', '');
+        selectTrendCoach('ALL', '');
       });
 
       document.getElementById('btnCloseModal').addEventListener('click', () => {
