@@ -169,6 +169,53 @@
       </div>
     </section>
 
+    <!-- Section 2.5: Flexible Date Range Filter Bar ("จากวันที่" - "ถึงวันที่") -->
+    <section class="card p-4 sm:p-5 bg-gradient-to-r from-blue-50/70 via-white to-indigo-50/60 border-blue-200/80">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold">📅</span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">เลือกช่วงวันที่ต้องการดูข้อมูล (จากวันที่ – ถึงวันที่)</h2>
+            <span id="activeDateRangeBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+              แสดงทุกวันที่บันทึก
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            กำหนดวันเริ่มต้นและวันสิ้นสุดเพื่อกรองข้อมูลทั้งกราฟความก้าวหน้ารายวัน การ์ดสรุปผล ตารางอันดับโค้ช และไฟล์ Export พร้อมกัน
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 w-full lg:w-auto lg:min-w-[680px] items-end">
+          <div>
+            <label for="filterDatePresetSelect" class="block text-[11px] font-bold text-slate-600 mb-1">ช่วงเวลาด่วน / วันที่</label>
+            <select id="filterDatePresetSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white font-semibold text-slate-800">
+              <option value="ALL">ทั้งหมด (สะสมทุกวัน)</option>
+              <option value="LAST_7">7 วันล่าสุด</option>
+              <option value="LAST_15">15 วันล่าสุด</option>
+              <option value="LAST_30">30 วันล่าสุด</option>
+              <option value="CUSTOM">กำหนดช่วงวันที่เอง</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filterStartDateInput" class="block text-[11px] font-bold text-slate-600 mb-1">จากวันที่ (เริ่มต้น)</label>
+            <input id="filterStartDateInput" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-white font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="filterEndDateInput" class="block text-[11px] font-bold text-slate-600 mb-1">ถึงวันที่ (สิ้นสุด)</label>
+            <input id="filterEndDateInput" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-white font-semibold text-slate-800 focus:border-blue-600 focus:outline-none" />
+          </div>
+
+          <div>
+            <button id="btnResetDateRange" type="button" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer transition">
+              แสดงทั้งหมด (รีเซ็ตวันที่)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Section 3: Daily Progress Comparison Chart (Searchable Route & Employee Comboboxes) -->
     <section id="dailyTrendSection" class="card p-5 border-t-4 border-t-blue-600">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-4">
@@ -254,14 +301,7 @@
 
     <!-- Section 4: Main Filter & Export Controls -->
     <section class="card p-4 sm:p-5">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-        <div>
-          <label for="filterDateSelect" class="block text-xs font-bold text-slate-600 mb-1">ช่วงวันที่ (ตาราง &amp; การ์ดสรุป)</label>
-          <select id="filterDateSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white font-medium">
-            <option value="ALL">ทุกวันที่บันทึก (สะสมทั้งหมด)</option>
-          </select>
-        </div>
-
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
         <!-- Searchable Route Combobox -->
         <div class="relative" id="mainRouteComboWrapper">
           <label for="filterRouteSearchInput" class="block text-xs font-bold text-slate-600 mb-1">สายรถ (พิมพ์ค้นหาหรือเลือกสาย)</label>
@@ -462,376 +502,87 @@
 
   <script>
     // =========================================================================
-    // CONSTANTS & APPLICATION STATE
+    // DATA AGGREGATION & FILTERING (WITH FLEXIBLE START/END DATE RANGE)
     // =========================================================================
-    const DB_NAME = 'CoachCumulativeKpiDB_v2';
-    const STORE_NAME = 'daily_records';
-    const TARGET_KPI_PCT = 95;
-    const ALL_HOURS = ['ชม.4', 'ชม.5', 'ชม.6', 'ชม.7', 'ชม.8', 'ชม.9', 'ชม.10', 'ชม.11', 'ชม.12'];
+    function getNormalizedDateRange() {
+      let startDate = document.getElementById('filterStartDateInput').value || '';
+      let endDate = document.getElementById('filterEndDateInput').value || '';
+      if (startDate && endDate && startDate > endDate) {
+        const tmp = startDate;
+        startDate = endDate;
+        endDate = tmp;
+      }
+      return { startDate, endDate };
+    }
 
-    let db = null;
-    let useMemoryFallback = false;
-    let memoryStore = new Map();
+    function getRecordsInSelectedDateRange() {
+      const { startDate, endDate } = getNormalizedDateRange();
+      const sorted = [...allDailyRecords].sort((a, b) => a.date.localeCompare(b.date));
+      if (!startDate && !endDate) return sorted;
+      return sorted.filter(rec => {
+        if (startDate && rec.date < startDate) return false;
+        if (endDate && rec.date > endDate) return false;
+        return true;
+      });
+    }
 
-    let allDailyRecords = [];
-    let pendingImportPayload = null;
+    function applyDatePreset(presetKey) {
+      const startInp = document.getElementById('filterStartDateInput');
+      const endInp = document.getElementById('filterEndDateInput');
+      const sorted = [...allDailyRecords].sort((a, b) => a.date.localeCompare(b.date));
 
-    let dailyProgressChartInstance = null;
-    let hourlyChartInstance = null;
-    let routeChartInstance = null;
-    let dailyChartType = 'line';
+      if (presetKey === 'ALL' || sorted.length === 0) {
+        startInp.value = '';
+        endInp.value = '';
+        return;
+      }
 
-    let cachedAllRoutes = [];
-    let cachedAllCoaches = [];
-    let cachedTrendCoaches = [];
+      if (presetKey === 'CUSTOM') {
+        if (!startInp.value) startInp.value = sorted[0].date;
+        if (!endInp.value) endInp.value = sorted[sorted.length - 1].date;
+        return;
+      }
 
-    // =========================================================================
-    // TOAST NOTIFICATION HELPER (NO alert() USED)
-    // =========================================================================
-    let toastTimer = null;
-    function showToast(message, type = 'success') {
-      const banner = document.getElementById('toastBanner');
-      const inner = document.getElementById('toastInner');
-      const textEl = document.getElementById('toastText');
+      const daysMap = { LAST_7: 7, LAST_15: 15, LAST_30: 30 };
+      const spanDays = daysMap[presetKey];
+      if (spanDays) {
+        const latestStr = sorted[sorted.length - 1].date;
+        const latestDate = new Date(latestStr + 'T00:00:00');
+        const fromDate = new Date(latestDate);
+        fromDate.setDate(fromDate.getDate() - (spanDays - 1));
+        const fromStr = fromDate.toISOString().slice(0, 10);
+        startInp.value = fromStr < sorted[0].date ? sorted[0].date : fromStr;
+        endInp.value = latestStr;
+        return;
+      }
 
-      inner.className = 'rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between shadow-sm border ';
-      if (type === 'error') {
-        inner.className += 'bg-rose-50 border-rose-200 text-rose-800';
-      } else if (type === 'info') {
-        inner.className += 'bg-blue-50 border-blue-200 text-blue-800';
+      // Single saved date selected from dropdown
+      startInp.value = presetKey;
+      endInp.value = presetKey;
+    }
+
+    function updateDateRangeBadge() {
+      const badge = document.getElementById('activeDateRangeBadge');
+      const { startDate, endDate } = getNormalizedDateRange();
+      if (!startDate && !endDate) {
+        badge.textContent = allDailyRecords.length > 0
+          ? `แสดงทุกวันที่บันทึก (${allDailyRecords.length} วัน)`
+          : 'แสดงทุกวันที่บันทึก';
+      } else if (startDate && endDate && startDate === endDate) {
+        badge.textContent = `เฉพาะวันที่ ${startDate}`;
+      } else if (startDate && endDate) {
+        badge.textContent = `ช่วงวันที่ ${startDate} ถึง ${endDate}`;
+      } else if (startDate) {
+        badge.textContent = `ตั้งแต่วันที่ ${startDate} เป็นต้นไป`;
       } else {
-        inner.className += 'bg-emerald-50 border-emerald-200 text-emerald-800';
+        badge.textContent = `จนถึงวันที่ ${endDate}`;
       }
-
-      textEl.textContent = message;
-      banner.classList.remove('hidden');
-
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 4500);
     }
 
-    // =========================================================================
-    // STORAGE LAYER (IndexedDB + Automatic Memory Fallback for Sandboxes)
-    // =========================================================================
-    function openDB() {
-      return new Promise((resolve) => {
-        try {
-          if (!window.indexedDB) {
-            useMemoryFallback = true;
-            resolve(null);
-            return;
-          }
-          const req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = (e) => {
-            const database = e.target.result;
-            if (!database.objectStoreNames.contains(STORE_NAME)) {
-              database.createObjectStore(STORE_NAME, { keyPath: 'date' });
-            }
-          };
-          req.onsuccess = (e) => resolve(e.target.result);
-          req.onerror = () => {
-            useMemoryFallback = true;
-            resolve(null);
-          };
-        } catch (err) {
-          useMemoryFallback = true;
-          resolve(null);
-        }
-      });
-    }
-
-    function getAllRecordsFromDB() {
-      if (useMemoryFallback || !db) {
-        return Promise.resolve(
-          Array.from(memoryStore.values()).sort((a, b) => a.date.localeCompare(b.date))
-        );
-      }
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.getAll();
-          req.onsuccess = () => {
-            const rows = (req.result || []).sort((a, b) => a.date.localeCompare(b.date));
-            resolve(rows);
-          };
-          req.onerror = () => resolve([]);
-        } catch (err) {
-          resolve(Array.from(memoryStore.values()).sort((a, b) => a.date.localeCompare(b.date)));
-        }
-      });
-    }
-
-    function putRecordToDB(record) {
-      memoryStore.set(record.date, record);
-      if (useMemoryFallback || !db) return Promise.resolve();
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.put(record);
-          req.onsuccess = () => resolve();
-          req.onerror = () => resolve();
-        } catch (err) {
-          resolve();
-        }
-      });
-    }
-
-    function deleteRecordFromDB(dateStr) {
-      memoryStore.delete(dateStr);
-      if (useMemoryFallback || !db) return Promise.resolve();
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.delete(dateStr);
-          req.onsuccess = () => resolve();
-          req.onerror = () => resolve();
-        } catch (err) {
-          resolve();
-        }
-      });
-    }
-
-    function clearAllRecordsInDB() {
-      memoryStore.clear();
-      if (useMemoryFallback || !db) return Promise.resolve();
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.clear();
-          req.onsuccess = () => resolve();
-          req.onerror = () => resolve();
-        } catch (err) {
-          resolve();
-        }
-      });
-    }
-
-    // =========================================================================
-    // PARSING & NORMALIZATION HELPERS
-    // =========================================================================
-    function parseCoachIdentity(rawCoach) {
-      const cleaned = String(rawCoach || '').trim();
-      if (!cleaned || cleaned === '-') {
-        return { id: '-', name: 'ไม่ระบุโค้ช', phone: '-', raw: cleaned };
-      }
-      const phoneMatch = cleaned.match(/\(([0-9\-\s]{8,15})\)/);
-      const phone = phoneMatch ? phoneMatch[1].trim() : '-';
-      const withoutPhone = cleaned.replace(/\([0-9\-\s]{8,15}\)/g, '').trim();
-      const idMatch = withoutPhone.match(/^([0-9]+-[0-9A-Za-z]+)\s+(.+)$/);
-      if (idMatch) {
-        return { id: idMatch[1].trim(), name: idMatch[2].trim(), phone, raw: cleaned };
-      }
-      return { id: '-', name: withoutPhone || cleaned, phone, raw: cleaned };
-    }
-
-    function extractDateFromFilename(filename) {
-      const m = String(filename || '').match(/(\d{4}-\d{2}-\d{2})/);
-      if (m) return m[1];
-      return new Date().toISOString().slice(0, 10);
-    }
-
-    function formatShortThaiDate(dateStr) {
-      const parts = String(dateStr || '').split('-');
-      if (parts.length !== 3) return dateStr;
-      const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-      const mIdx = parseInt(parts[1], 10) - 1;
-      const dayNum = parseInt(parts[2], 10);
-      return `${dayNum} ${thaiMonths[mIdx] || parts[1]}`;
-    }
-
-    function parseNumberSafe(val, fallback = 0) {
-      if (typeof val === 'number' && !isNaN(val)) return val;
-      const num = parseFloat(String(val || '').replace(/[^0-9.-]/g, ''));
-      return isNaN(num) ? fallback : num;
-    }
-
-    function normalizeRouteKey(rawRoute, fullRoute) {
-      const s = String(rawRoute || fullRoute || '').trim();
-      if (!s) return 'ไม่ระบุสาย';
-      const compound = s.match(/^(\d+-\d+)/);
-      if (compound && (compound[1] === '34-2' || compound[1] === '929-2')) {
-        return compound[1];
-      }
-      const leadingNum = s.match(/^(\d+)/);
-      if (leadingNum) return leadingNum[1];
-      return s.split(/\s+/)[0] || s;
-    }
-
-    function parseWorkbookToDailyRecord(workbook, fileName, overrideDate = null) {
-      const dateStr = overrideDate || extractDateFromFilename(fileName);
-      const sheetNames = workbook.SheetNames || [];
-
-      const tripSheetName = sheetNames.find(n => n.includes('เปรียบเทียบรายเที่ยว')) || sheetNames[0];
-      const coachSheetName = sheetNames.find(n => n.includes('สรุปรายโค้ช'));
-
-      let trips = [];
-      const routeMetaMap = {};
-
-      if (tripSheetName) {
-        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[tripSheetName], { defval: '' });
-        trips = rows
-          .filter(r => String(r['โค้ช (พนักงานต้อนรับ)'] || r['ชื่อโค้ช'] || r['สายหลัก'] || '').trim() !== '')
-          .map(r => {
-            const rawCoach = r['โค้ช (พนักงานต้อนรับ)'] || r['ชื่อโค้ช'] || '';
-            const coachInfo = parseCoachIdentity(rawCoach);
-            const rawRouteMain = String(r['สายหลัก'] || '').trim();
-            const fullRoute = String(r['เส้นทางเต็ม'] || r['เส้นทาง'] || rawRouteMain || '').trim();
-            const routeKey = normalizeRouteKey(rawRouteMain, fullRoute);
-            const driveHours = parseNumberSafe(r['ชั่วโมงวิ่ง (ชม.)'] || r['ระยะเวลาวิ่ง (ชม.)'], 0);
-            const target = parseNumberSafe(r['เป้าหมาย (รอบ)'], 0);
-            const done = parseNumberSafe(r['ทำได้ (รอบ)'], 0);
-
-            if (!routeMetaMap[routeKey]) {
-              routeMetaMap[routeKey] = {
-                route: routeKey,
-                routeName: fullRoute,
-                driveHours
-              };
-            } else if (driveHours > 0 && !routeMetaMap[routeKey].driveHours) {
-              routeMetaMap[routeKey].driveHours = driveHours;
-            }
-
-            const hourStatus = {};
-            ALL_HOURS.forEach(h => {
-              const matchedKey = Object.keys(r).find(k => k.startsWith(h));
-              if (matchedKey) {
-                hourStatus[h] = String(r[matchedKey] || '').trim();
-              }
-            });
-
-            return {
-              date: dateStr,
-              route: routeKey,
-              fullRoute,
-              busNo: String(r['เบอร์รถ'] || '-').trim(),
-              tripTime: String(r['เที่ยวเวลา'] || r['เที่ยวเวลา (≥18:00)'] || '-').trim(),
-              driver: String(r['พขร. (เที่ยวเดี่ยว)'] || '-').trim(),
-              coachKey: `${coachInfo.id}|${coachInfo.name}|${coachInfo.phone}`,
-              coachId: coachInfo.id,
-              coachName: coachInfo.name,
-              coachPhone: coachInfo.phone,
-              driveHours,
-              target,
-              done,
-              hourStatus
-            };
-          });
-      }
-
-      if (trips.length === 0 && coachSheetName) {
-        const cRows = XLSX.utils.sheet_to_json(workbook.Sheets[coachSheetName], { defval: '' });
-        trips = cRows
-          .filter(r => String(r['ชื่อโค้ช'] || '').trim() !== '')
-          .map((r, idx) => {
-            const coachInfo = parseCoachIdentity(r['ชื่อโค้ช']);
-            return {
-              date: dateStr,
-              route: 'รวมทุกสาย',
-              fullRoute: 'สรุปรายโค้ช',
-              busNo: '-',
-              tripTime: `สรุป #${idx + 1}`,
-              driver: '-',
-              coachKey: `${coachInfo.id}|${coachInfo.name}|${coachInfo.phone}`,
-              coachId: coachInfo.id,
-              coachName: coachInfo.name,
-              coachPhone: coachInfo.phone,
-              driveHours: 0,
-              target: parseNumberSafe(r['รอบเป้าหมาย'], 0),
-              done: parseNumberSafe(r['รอบที่ส่งแล้ว'], 0),
-              hourStatus: {}
-            };
-          });
-      }
-
-      return {
-        date: dateStr,
-        fileName,
-        importedAt: new Date().toISOString(),
-        tripsCount: trips.length,
-        routesDetected: Object.values(routeMetaMap),
-        trips
-      };
-    }
-
-    // =========================================================================
-    // 5-DAY SAMPLE DATASET (2026-11-24 to 2026-11-28)
-    // =========================================================================
-    function buildFiveDaySampleRecords() {
-      const coaches = [
-        { key: '2-9098|สนธยา วงค์คำสา|0952154153', id: '2-9098', name: 'สนธยา วงค์คำสา', phone: '0952154153', route: '20', full: '20-1 กท.-ขก.', hours: 5 },
-        { key: '2-11393|ศิริญญา แก้วสมบัติ|0655783929', id: '2-11393', name: 'ศิริญญา แก้วสมบัติ', phone: '0655783929', route: '20', full: '20-2 กท.-ขก.', hours: 5 },
-        { key: '2-11372|สุธารินี ชาวสองคอน|0627317565', id: '2-11372', name: 'สุธารินี ชาวสองคอน', phone: '0627317565', route: '18', full: '18-2 กท.-ชม.', hours: 8 },
-        { key: '2-10430|ทักษ์ดนัย อุณวงค์|0614768229', id: '2-10430', name: 'ทักษ์ดนัย อุณวงค์', phone: '0614768229', route: '926', full: '926 กท.-ศก.', hours: 7 },
-        { key: '2-9075|จีรภา แฝงบุญ|0920012768', id: '2-9075', name: 'จีรภา แฝงบุญ', phone: '0920012768', route: '34-2', full: '34-2 กท.-กทล.', hours: 7 },
-        { key: '2-11501|กิตติพงษ์ จันทร์หอม|0894412098', id: '2-11501', name: 'กิตติพงษ์ จันทร์หอม', phone: '0894412098', route: '99', full: '99 กท.-นว.', hours: 6 }
-      ];
-
-      const dayPlans = [
-        { date: '2026-11-24', rates: [0.50, 1.00, 0.60, 0.75, 0.75, 0.67] },
-        { date: '2026-11-25', rates: [0.50, 1.00, 0.80, 0.75, 1.00, 0.67] },
-        { date: '2026-11-26', rates: [1.00, 0.50, 0.80, 1.00, 0.75, 1.00] },
-        { date: '2026-11-27', rates: [1.00, 1.00, 0.80, 1.00, 1.00, 1.00] },
-        { date: '2026-11-28', rates: [1.00, 1.00, 1.00, 1.00, 1.00, 1.00] }
-      ];
-
-      return dayPlans.map((plan, dIdx) => {
-        const trips = coaches.map((c, cIdx) => {
-          const target = c.hours - 3;
-          const done = Math.min(target, Math.round(target * plan.rates[cIdx]));
-          const hourStatus = {};
-          for (let h = 4; h <= c.hours; h++) {
-            const slotIdx = h - 4;
-            const act = h % 2 === 0 ? 'ผ้าเย็น' : 'พูดคุย';
-            const hh = String((23 + slotIdx) % 24).padStart(2, '0');
-            const mm = String(10 + cIdx * 7 + slotIdx * 4).padStart(2, '0');
-            hourStatus[`ชม.${h}`] = slotIdx < done ? `${hh}:${mm} (${act})` : 'ขาดส่ง';
-          }
-          return {
-            date: plan.date,
-            route: c.route,
-            fullRoute: c.full,
-            busNo: `${c.route}-0${cIdx + 1}-BG+`,
-            tripTime: `${19 + (cIdx % 3)}:${cIdx % 2 === 0 ? '00' : '30'}`,
-            driver: `1-9${dIdx}${cIdx} สมชาย สาย${c.route}`,
-            coachKey: c.key,
-            coachId: c.id,
-            coachName: c.name,
-            coachPhone: c.phone,
-            driveHours: c.hours,
-            target,
-            done,
-            hourStatus
-          };
-        });
-
-        return {
-          date: plan.date,
-          fileName: `KPI_ดูแล_พขร_เที่ยวเดี่ยว_${plan.date}.xlsx (ตัวอย่าง)`,
-          importedAt: new Date().toISOString(),
-          tripsCount: trips.length,
-          routesDetected: coaches.map(c => ({ route: c.route, routeName: c.full, driveHours: c.hours })),
-          trips
-        };
-      });
-    }
-
-    // =========================================================================
-    // DATA AGGREGATION & FILTERING
-    // =========================================================================
     function getFilteredTrips() {
-      const selectedDate = document.getElementById('filterDateSelect').value;
       const selectedRoute = document.getElementById('filterRouteValue').value || 'ALL';
       const query = document.getElementById('searchCoachInput').value.trim().toLowerCase();
-
-      const sourceRecords = selectedDate === 'ALL'
-        ? allDailyRecords
-        : allDailyRecords.filter(r => r.date === selectedDate);
+      const sourceRecords = getRecordsInSelectedDateRange();
 
       const trips = [];
       sourceRecords.forEach(rec => {
@@ -915,23 +666,46 @@
     // FILTER OPTIONS & SEARCHABLE COMBOBOX RENDERERS
     // =========================================================================
     function refreshFilterOptions() {
-      const dateSel = document.getElementById('filterDateSelect');
-      const prevDate = dateSel.value;
-      dateSel.innerHTML = '<option value="ALL">ทุกวันที่บันทึก (สะสมทั้งหมด)</option>';
+      const presetSel = document.getElementById('filterDatePresetSelect');
+      const prevPreset = presetSel.value;
+      presetSel.innerHTML = `
+        <option value="ALL">ทั้งหมด (สะสมทุกวัน)</option>
+        <option value="LAST_7">7 วันล่าสุด</option>
+        <option value="LAST_15">15 วันล่าสุด</option>
+        <option value="LAST_30">30 วันล่าสุด</option>
+        <option value="CUSTOM">กำหนดช่วงวันที่เอง</option>
+      `;
       allDailyRecords.forEach(r => {
         const opt = document.createElement('option');
         opt.value = r.date;
-        opt.textContent = `${r.date} (${r.tripsCount} เที่ยว)`;
-        dateSel.appendChild(opt);
+        opt.textContent = `เฉพาะวันที่ ${r.date} (${r.tripsCount} เที่ยว)`;
+        presetSel.appendChild(opt);
       });
-      if ([...dateSel.options].some(o => o.value === prevDate)) {
-        dateSel.value = prevDate;
+      if ([...presetSel.options].some(o => o.value === prevPreset)) {
+        presetSel.value = prevPreset;
+      }
+
+      const startInp = document.getElementById('filterStartDateInput');
+      const endInp = document.getElementById('filterEndDateInput');
+      if (allDailyRecords.length > 0) {
+        const minDate = allDailyRecords[0].date;
+        const maxDate = allDailyRecords[allDailyRecords.length - 1].date;
+        startInp.min = minDate;
+        startInp.max = maxDate;
+        endInp.min = minDate;
+        endInp.max = maxDate;
+      } else {
+        startInp.removeAttribute('min');
+        startInp.removeAttribute('max');
+        endInp.removeAttribute('min');
+        endInp.removeAttribute('max');
       }
 
       const routeSet = new Set();
       const coachMap = new Map();
+      const scopedRecords = getRecordsInSelectedDateRange();
 
-      allDailyRecords.forEach(rec => {
+      scopedRecords.forEach(rec => {
         (rec.trips || []).forEach(t => {
           if (t.route && t.route !== 'รวมทุกสาย') routeSet.add(t.route);
           if (!coachMap.has(t.coachKey)) {
@@ -978,7 +752,8 @@
       const prevTrendCoach = trendCoachValInput.value || 'ALL';
 
       const coachMap = new Map();
-      allDailyRecords.forEach(rec => {
+      const scopedRecords = getRecordsInSelectedDateRange();
+      scopedRecords.forEach(rec => {
         (rec.trips || []).forEach(t => {
           if (selectedTrendRoute !== 'ALL' && t.route !== selectedTrendRoute) return;
           if (!coachMap.has(t.coachKey)) {
@@ -1106,7 +881,9 @@
     // =========================================================================
     function renderSavedDatesChips() {
       const container = document.getElementById('savedDatesList');
-      const activeDate = document.getElementById('filterDateSelect').value;
+      const { startDate, endDate } = getNormalizedDateRange();
+      const isAllSelected = !startDate && !endDate;
+
       if (allDailyRecords.length === 0) {
         container.innerHTML = '<span class="text-xs text-slate-400">ยังไม่มีข้อมูลที่บันทึกไว้</span>';
         return;
@@ -1116,31 +893,41 @@
       const allBtn = document.createElement('button');
       allBtn.type = 'button';
       allBtn.className = `px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition ${
-        activeDate === 'ALL'
+        isAllSelected
           ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
           : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
       }`;
       allBtn.textContent = `ทุกวันที่บันทึก (${allDailyRecords.length} วัน)`;
       allBtn.onclick = () => {
-        document.getElementById('filterDateSelect').value = 'ALL';
+        document.getElementById('filterDatePresetSelect').value = 'ALL';
+        document.getElementById('filterStartDateInput').value = '';
+        document.getElementById('filterEndDateInput').value = '';
         renderDashboard();
       };
       container.appendChild(allBtn);
 
       allDailyRecords.forEach(rec => {
+        const isSingleDay = startDate === rec.date && endDate === rec.date;
+        const isInRange = !isAllSelected && (!startDate || rec.date >= startDate) && (!endDate || rec.date <= endDate);
+
+        let chipClass = 'bg-white text-slate-700 border-slate-300 hover:border-blue-400';
+        if (isSingleDay) {
+          chipClass = 'bg-blue-600 text-white border-blue-600 shadow-xs';
+        } else if (isInRange) {
+          chipClass = 'bg-blue-50 text-blue-800 border-blue-400 font-bold';
+        }
+
         const wrap = document.createElement('div');
-        wrap.className = `inline-flex items-center rounded-full border text-xs overflow-hidden transition ${
-          activeDate === rec.date
-            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-            : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400'
-        }`;
+        wrap.className = `inline-flex items-center rounded-full border text-xs overflow-hidden transition ${chipClass}`;
 
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'px-3 py-1.5 font-semibold cursor-pointer';
         btn.textContent = `${rec.date} (${rec.tripsCount} เที่ยว)`;
         btn.onclick = () => {
-          document.getElementById('filterDateSelect').value = rec.date;
+          document.getElementById('filterDatePresetSelect').value = rec.date;
+          document.getElementById('filterStartDateInput').value = rec.date;
+          document.getElementById('filterEndDateInput').value = rec.date;
           renderDashboard();
         };
 
@@ -1148,7 +935,7 @@
         delBtn.type = 'button';
         delBtn.title = `ลบข้อมูลวันที่ ${rec.date}`;
         delBtn.className = `px-2 py-1.5 cursor-pointer hover:bg-rose-600 hover:text-white transition ${
-          activeDate === rec.date ? 'text-blue-100' : 'text-slate-400'
+          isSingleDay ? 'text-blue-100' : 'text-slate-400'
         }`;
         delBtn.innerHTML = '&times;';
         delBtn.onclick = async (e) => {
@@ -1167,6 +954,7 @@
 
     function renderDashboard() {
       refreshFilterOptions();
+      updateDateRangeBadge();
       renderSavedDatesChips();
 
       const { sourceRecords, trips } = getFilteredTrips();
@@ -1364,7 +1152,7 @@
       const selectedRoute = document.getElementById('trendRouteValue').value || 'ALL';
       const selectedCoach = document.getElementById('trendCoachValue').value || 'ALL';
 
-      const sortedRecords = [...allDailyRecords].sort((a, b) => a.date.localeCompare(b.date));
+      const sortedRecords = getRecordsInSelectedDateRange();
       const points = [];
 
       sortedRecords.forEach(rec => {
@@ -1750,7 +1538,9 @@
       pendingImportPayload = null;
       document.getElementById('pendingImportBox').classList.add('hidden');
       document.getElementById('excelFileInput').value = '';
-      document.getElementById('filterDateSelect').value = 'ALL';
+      document.getElementById('filterDatePresetSelect').value = 'ALL';
+      document.getElementById('filterStartDateInput').value = '';
+      document.getElementById('filterEndDateInput').value = '';
       renderDashboard();
       showToast(`บันทึกข้อมูลวันที่ ${record.date} เข้าฐานข้อมูลสะสมเรียบร้อยแล้ว`, 'success');
     }
@@ -1790,7 +1580,7 @@
         'ผลประเมิน (เป้า 95%)': r.rate >= TARGET_KPI_PCT ? 'ผ่านเกณฑ์ (≥95%)' : 'ต่ำกว่าเกณฑ์ (<95%)'
       }));
 
-      const dailyRows = [...allDailyRecords]
+      const dailyRows = [...sourceRecords]
         .sort((a, b) => a.date.localeCompare(b.date))
         .map(rec => {
           const dayTrips = rec.trips || [];
@@ -1812,7 +1602,17 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(routeRows), 'สถิติสะสมรายสายรถ');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dailyRows), 'สถิติรายวัน');
 
-      const label = sourceRecords.length === 1 ? sourceRecords[0].date : 'สะสมทั้งหมด';
+      const { startDate, endDate } = getNormalizedDateRange();
+      let label = 'สะสมทั้งหมด';
+      if (startDate && endDate && startDate === endDate) {
+        label = startDate;
+      } else if (startDate && endDate) {
+        label = `${startDate}_ถึง_${endDate}`;
+      } else if (startDate) {
+        label = `ตั้งแต่_${startDate}`;
+      } else if (endDate) {
+        label = `ถึง_${endDate}`;
+      }
       XLSX.writeFile(wb, `สถิติ_KPI_โค้ช_${label}.xlsx`);
       showToast(`ส่งออกไฟล์ สถิติ_KPI_โค้ช_${label}.xlsx (3 ชีต) เรียบร้อยแล้ว`, 'success');
     }
@@ -1877,7 +1677,9 @@
           await putRecordToDB(rec);
         }
         allDailyRecords = await getAllRecordsFromDB();
-        document.getElementById('filterDateSelect').value = 'ALL';
+        document.getElementById('filterDatePresetSelect').value = 'ALL';
+        document.getElementById('filterStartDateInput').value = '';
+        document.getElementById('filterEndDateInput').value = '';
         renderDashboard();
         showToast('โหลดข้อมูลตัวอย่าง 5 วัน (24-28 พ.ย. 2026) เรียบร้อยแล้ว', 'success');
       });
@@ -1943,13 +1745,41 @@
         modal.classList.remove('flex');
         await clearAllRecordsInDB();
         allDailyRecords = [];
+        document.getElementById('filterDatePresetSelect').value = 'ALL';
+        document.getElementById('filterStartDateInput').value = '';
+        document.getElementById('filterEndDateInput').value = '';
         renderDashboard();
         showToast('ล้างข้อมูลสถิติสะสมทั้งหมดเรียบร้อยแล้ว', 'info');
       });
 
-      ['filterDateSelect', 'filterPerfSelect'].forEach(id => {
-        document.getElementById(id).addEventListener('change', renderDashboard);
+      document.getElementById('filterDatePresetSelect').addEventListener('change', (e) => {
+        applyDatePreset(e.target.value);
+        renderDashboard();
       });
+
+      ['filterStartDateInput', 'filterEndDateInput'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          const s = document.getElementById('filterStartDateInput').value;
+          const e = document.getElementById('filterEndDateInput').value;
+          if (!s && !e) {
+            document.getElementById('filterDatePresetSelect').value = 'ALL';
+          } else if (s && e && s === e && allDailyRecords.some(r => r.date === s)) {
+            document.getElementById('filterDatePresetSelect').value = s;
+          } else {
+            document.getElementById('filterDatePresetSelect').value = 'CUSTOM';
+          }
+          renderDashboard();
+        });
+      });
+
+      document.getElementById('btnResetDateRange').addEventListener('click', () => {
+        document.getElementById('filterDatePresetSelect').value = 'ALL';
+        document.getElementById('filterStartDateInput').value = '';
+        document.getElementById('filterEndDateInput').value = '';
+        renderDashboard();
+      });
+
+      document.getElementById('filterPerfSelect').addEventListener('change', renderDashboard);
       document.getElementById('btnExportSummaryXlsx').addEventListener('click', exportCumulativeSummaryXlsx);
 
       // -----------------------------------------------------------------------
